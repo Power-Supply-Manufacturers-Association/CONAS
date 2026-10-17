@@ -20,7 +20,7 @@ CONAS  (https://psma.com/conas/CONAS.json)   { inputs, outputs, oneOf[ connector
 │   │   ├─ name / orderCode / datasheetUrl / ...        (PEAS shared)
 │   │   └─ datasheetInfo                ◄── TIER 1: catalog / parametric
 │   │       ├─ part            { partNumber, series, case, matingPolarity* }
-│   │       ├─ electrical      { ratedCurrentPerContact, ratedVoltage, contactResistance,
+│   │       ├─ electrical      { ratedCurrentPerContact, ratedVoltage, contactResistance,   (required except family rf)
 │   │       │                    insulationResistance, dielectricWithstandingVoltage,
 │   │       │                    clearance, creepage }            (IEC 60664)
 │   │       ├─ mechanical      { positions, rows, pitch, orientation, mountingStyle,
@@ -90,12 +90,12 @@ That argument covers *connectors*. It does **not** stretch to the accessories th
 ## Two tiers
 
 ### Tier 1 — catalog / parametric (`connector.manufacturerInfo.datasheetInfo`)
-Mirrors the RAS/CAS datasheet pattern. Four blocks are **required** — `part`, `electrical`, `mechanical`, `familyDetails` — and required here means *populated*, not merely present. Draft 2020-12 satisfies `required` by the key existing, so `"electrical": {}` and `"mechanical": {}` used to validate while carrying nothing; both now also carry **`minProperties: 1`**, so an empty block is rejected. (`part` and `familyDetails` need no such guard: they cannot be empty already — `part` requires `partNumber` through the PEAS part base, and every `familyDetails` variant requires its `family` const.) Blocks:
+Mirrors the RAS/CAS datasheet pattern. Three blocks are **required** on every connector — `part`, `mechanical`, `familyDetails` — and `electrical` is required on every family **except `rf`** (an RF connector's electrical statement is `familyRf`; see the `electrical` row below). Required here means *populated*, not merely present. Draft 2020-12 satisfies `required` by the key existing, so `"electrical": {}` and `"mechanical": {}` used to validate while carrying nothing; both now also carry **`minProperties: 1`**, so an empty block is rejected — and an `electrical` key that is present must still be populated, on every family. (`part` and `familyDetails` need no such guard: they cannot be empty already — `part` requires `partNumber` through the PEAS part base, and every `familyDetails` variant requires its `family` const.) Blocks:
 
 | Block | Holds |
 |---|---|
 | `part` | partNumber, series, case, description, **matingPolarity** (male/female/hermaphroditic/genderless — physical polarity only; form factor is encoded by family + mountingStyle) |
-| `electrical` | ratedCurrentPerContact (+ reference temp), ratedVoltage, contactResistance, insulationResistance, dielectricWithstandingVoltage, **clearance**, **creepage** (IEC 60664 selection ratings), **pairRatings[]** (per-counterpart current/voltage/IP rows — several connector ratings are pair properties, not part properties; the scalars stay as the standalone/worst-case figures), **insulationPaths[]** (approved 2026-08, ABT #468: per-conductor-pair IEC 60664-1 chain — from/to, creepage, clearance, workingVoltage, ratedImpulseVoltage, pollutionDegree, overvoltageCategory, materialGroup, ratingContext — making the chain's inputs co-resident by construction; the bare clearance/creepage scalars are legacy, with no reference pair). `ratedCurrentPerContact` is required for every family **except `rf`** — RF/coaxial connectors are defined by `familyRf.characteristicImpedance`, frequency and VSWR, not a published per-contact DC current |
+| `electrical` | ratedCurrentPerContact (+ reference temp), ratedVoltage, contactResistance, insulationResistance, dielectricWithstandingVoltage, **clearance**, **creepage** (IEC 60664 selection ratings), **pairRatings[]** (per-counterpart current/voltage/IP rows — several connector ratings are pair properties, not part properties; the scalars stay as the standalone/worst-case figures), **insulationPaths[]** (approved 2026-08, ABT #468: per-conductor-pair IEC 60664-1 chain — from/to, creepage, clearance, workingVoltage, ratedImpulseVoltage, pollutionDegree, overvoltageCategory, materialGroup, ratingContext — making the chain's inputs co-resident by construction; the bare clearance/creepage scalars are legacy, with no reference pair). Required and populated, with `ratedCurrentPerContact`, for every family **except `rf`**. An RF/coaxial connector's electrical statement is `familyRf` (`characteristicImpedance` required, `frequencyRange`, `maxVswr`). RF vendors (Hirose, Amphenol RF, Molex RF) print no voltage, current or resistance figure for most of these parts, so an `rf` part omits `electrical` instead of carrying `{}` |
 | `mechanical` | positions, rows, pitch/rowPitch, orientation, **mountingStyle** (board-attach axis only), matingCycles, insertion/withdrawal/**contactNormalForce**, locking, body dimensions |
 | `material` | `*Ref` ids into `conas-materials` for contact base / housing / shield / seal, plus the `plating` stack (mating + termination + underplating, with thicknesses). Material properties (UL-94, σ, εᵣ, …) live once on the referenced `conas-materials` record, never copied here |
 | `environmental` | operatingTemperature range, ipRating, sealed, **solderProcess** (solder axis only), **pollutionDegree** + **overvoltageCategory** (IEC 60664), MSL, RoHS/REACH |
@@ -131,9 +131,9 @@ them is a connector**.
 
 ### Why they are not a fifteenth `familyDetails` branch
 
-`connector.datasheetInfo` requires four blocks: `part`, `electrical`, `mechanical`,
-`familyDetails`. Measured over the 18,995 such parts sitting in the TAS connector
-quarantine, an accessory is missing three of the four *structurally*, not for want of
+`connector.datasheetInfo` requires `part`, `mechanical`, `familyDetails` and, off the
+`rf` branch, `electrical`. Measured over the 18,995 such parts sitting in the TAS connector
+quarantine, an accessory is missing all of them but `part` *structurally*, not for want of
 sourcing:
 
 | what `connector.json` requires | accessories that can supply it |

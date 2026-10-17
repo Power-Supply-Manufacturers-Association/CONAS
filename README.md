@@ -4,7 +4,7 @@ Vendor-neutral JSON Schema (draft 2020-12) data model for electrical/electronic 
 
 - **Tier 1 (catalog):** `connector.datasheetInfo` — parametric data with a family-discriminated union (`familyDetails`) covering pin headers, board-to-board, wire-to-board, wire-to-wire, terminal blocks, FFC/FPC, card edge, circular, RF, standardized data interfaces, power connectors, busbars, IEC 60320 AC inlets, and bare solder pads.
 - **Tier 2 (simulation):** optional `geometry` (parametric body + external CAD refs + PCB footprint) and `contactSystem` (per-contact geometry, net map, mating interface) for 3D / FEA / thermal.
-- **`connectorAccessory`** — the second component branch: real, orderable connector-system parts that are **not** mated connectors (backshells, bare crimp/solder contacts, hoods, caps, marker cards, TPA retainers, glands, seals, mounting hardware, jumper bars, splices, contact inserts, transceiver cages, RF adapters, tooling, coding keys, EMI shields, LED holders, sealing plugs, IC sockets). They cannot use `connector.json`, which requires `part` + `electrical` + `mechanical` + `familyDetails`: measured over 18,995 such parts, 80% carry an empty `electrical`, 84% an empty `mechanical` and 100% have no connector family. `accessoryDetails` is a two-branch `oneOf` — one shared shape whose `kind` enumerates the twenty classes with a common field profile, plus a distinct `contact` branch for bare contacts, which do carry real ratings.
+- **`connectorAccessory`** — the second component branch: real, orderable connector-system parts that are **not** mated connectors (backshells, bare crimp/solder contacts, hoods, caps, marker cards, TPA retainers, glands, seals, mounting hardware, jumper bars, splices, contact inserts, transceiver cages, RF adapters, tooling, coding keys, EMI shields, LED holders, sealing plugs, IC sockets). They cannot use `connector.json`, which requires `part` + `mechanical` + `familyDetails` and, off the `rf` branch, `electrical`: measured over 18,995 such parts, 80% carry an empty `electrical`, 84% an empty `mechanical` and 100% have no connector family. `accessoryDetails` is a two-branch `oneOf` — one shared shape whose `kind` enumerates the twenty classes with a common field profile, plus a distinct `contact` branch for bare contacts, which do carry real ratings.
 - **`conas-materials`** — shared general-purpose material registry (NDJSON), referenced by id, so electrical/thermal/mechanical/environmental/cost properties live once and are reused across datasheet, selection, SPICE and simulation.
 
 See [`docs/schema.md`](docs/schema.md) for the at-a-glance structure diagram and the full field-by-field reference.
@@ -31,6 +31,7 @@ examples/
   ac-inlet-schurter-6100-4115.json SCHURTER IEC C14 snap-in inlet (acInlet)
   backshell-molex-2047230010.json  Molex Mini-Fit Jr. hermaphroditic backshell (accessory, kind backshell)
   contact-molex-1727040142.json    Molex FCT high-power crimp contact (accessory, kind contact)
+  rf-plug-hirose-kma01-1s-ha-b.json Hirose KMA01 50 Ohm plug (rf, no electrical block)
 docs/
   schema.md               structure diagram + field reference
 scripts/
@@ -50,7 +51,7 @@ Runs three gates: every schema meta-validates and its `$ref`s resolve; each `exa
 
 - JSON Schema **draft 2020-12**; `$id`s under `https://psma.com/conas/`.
 - **Closed objects** (`additionalProperties: false`) everywhere; **complete discriminated unions** (`oneOf` with a `family` const) on every type break.
-- **A required object must carry something**: `required` alone is satisfied by the key being present, so required blocks that would otherwise accept `{}` also declare `minProperties: 1` (`connector.datasheetInfo.electrical`, `connector.datasheetInfo.mechanical`). Empty *arrays* are left alone — an empty list can be a real statement. `connectorAccessory` carries **no** such guard, and needs none: its `electrical` and `mechanical` blocks are optional, so the family never asks for an empty object and never has to reject one.
+- **A required object must carry something**: `required` alone is satisfied by the key being present, so required blocks that would otherwise accept `{}` also declare `minProperties: 1` (`connector.datasheetInfo.electrical`, `connector.datasheetInfo.mechanical`). `connector.datasheetInfo.electrical` is required off the `rf` branch only; where present it must be populated. Empty *arrays* are left alone — an empty list can be a real statement. `connectorAccessory` carries **no** such guard, and needs none: its `electrical` and `mechanical` blocks are optional, so the family never asks for an empty object and never has to reject one.
 - **No derived/computed values** in the datasheet layer — extracted model parameters are simulation *outputs*, not catalog inputs.
 - **Material properties live once** on the referenced `conas-materials` record, never copied onto the part.
 - Three orthogonal attachment axes kept separate: `mechanical.mountingStyle` (board attach), `environmental.solderProcess` (solder), family-specific wire-side `termination`.

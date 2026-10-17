@@ -1,0 +1,94 @@
+{
+    "inputs": {
+        "operatingPoints": [
+            {
+                "name": "2.4 GHz antenna feed, 50 mW into 50 Ohm, 25 C ambient",
+                "conditions": {
+                    "ambientTemperature": 25
+                },
+                "excitationsPerPort": [
+                    {
+                        "port": "RF",
+                        "excitation": {
+                            "frequency": 2400000000.0,
+                            "current": {
+                                "processed": {
+                                    "label": "sinusoidal",
+                                    "peak": 0.0447,
+                                    "offset": 0.0,
+                                    "rms": 0.0316
+                                }
+                            },
+                            "voltage": {
+                                "processed": {
+                                    "label": "sinusoidal",
+                                    "peak": 2.24,
+                                    "offset": 0.0,
+                                    "rms": 1.58
+                                }
+                            }
+                        }
+                    }
+                ]
+            }
+        ],
+        "designRequirements": {
+            "name": "50 Ohm cable plug for an internal 2.4 GHz antenna lead",
+            "connectorFamily": "rf",
+            "minimumMatingCycles": 30
+        }
+    },
+    "connector": {
+        "manufacturerInfo": {
+            "name": "Hirose Electric",
+            "reference": "KMA01-1S-HA/B(800)",
+            "orderCode": "CL0480-1409-0-00",
+            "status": "production",
+            "datasheetInfo": {
+                "part": {
+                    "partNumber": "KMA01-1S-HA/B(800)",
+                    "series": "KMA01",
+                    "matingPolarity": "male"
+                },
+                "mechanical": {
+                    "positions": 1,
+                    "matingCycles": 30
+                },
+                "environmental": {
+                    "operatingTemperature": {
+                        "minimum": -40.0,
+                        "maximum": 105.0
+                    }
+                },
+                "familyDetails": {
+                    "family": "rf",
+                    "interface": "KMA01",
+                    "characteristicImpedance": 50.0,
+                    "frequencyRange": {
+                        "maximum": 6000000000.0
+                    }
+                },
+                "provenance": [
+                    {
+                        "source": "manufacturerParametric",
+                        "sourceName": "Hirose Electric product catalogue",
+                        "sourceUrl": "https://www.hirose.com/en/product/p/CL0480-1409-0-00",
+                        "retrievedDate": "2026-10-17",
+                        "verification": "valuesReadFromSource",
+                        "verificationDate": "2026-10-17",
+                        "fields": [
+                            "mechanical.positions",
+                            "mechanical.matingCycles",
+                            "environmental.operatingTemperature",
+                            "familyDetails.characteristicImpedance",
+                            "familyDetails.frequencyRange.maximum"
+                        ]
+                    }
+                ]
+            }
+        }
+    },
+    "outputs": [
+        {}
+    ]
+}

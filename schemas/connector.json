@@ -73,7 +73,7 @@
                     "$ref": "#/$defs/part"
                 },
                 "electrical": {
-                    "$comment": "minProperties enforces what `required` alone cannot: draft 2020-12 satisfies `required` by key PRESENCE, so \"electrical\": {} passed while carrying no data. A required block must actually state something.",
+                    "$comment": "minProperties enforces what `required` alone cannot: draft 2020-12 satisfies `required` by key PRESENCE, so \"electrical\": {} passed while carrying no data. A required block must actually state something. Required for every family except rf (see the if/then/else below); an rf part that has no electrical figure omits the key rather than carrying an empty object.",
                     "minProperties": 1,
                     "$ref": "#/$defs/electrical"
                 },
@@ -112,11 +112,10 @@
             },
             "required": [
                 "part",
-                "electrical",
                 "mechanical",
                 "familyDetails"
             ],
-            "$comment": "ratedCurrentPerContact is required for every connector family EXCEPT rf: RF/coaxial connectors are characterised by characteristicImpedance (required on familyRf), frequency and VSWR, not a published per-contact DC current.",
+            "$comment": "electrical (populated, with ratedCurrentPerContact) is required for every connector family EXCEPT rf. An RF/coaxial connector's electrical statement is familyRf: characteristicImpedance (required there), frequencyRange and maxVswr. Most RF vendors (Hirose, Amphenol RF, Molex RF) publish no voltage, current or resistance figure for these parts, so an rf part may omit electrical; when it carries one, minProperties still requires it to state something.",
             "if": {
                 "required": [
                     "familyDetails"
@@ -136,6 +135,9 @@
             },
             "then": true,
             "else": {
+                "required": [
+                    "electrical"
+                ],
                 "properties": {
                     "electrical": {
                         "required": [
