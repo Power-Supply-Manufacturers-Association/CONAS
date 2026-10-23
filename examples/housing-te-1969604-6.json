@@ -1,0 +1,102 @@
+{
+    "inputs": {
+        "operatingPoints": [
+            {
+                "name": "Harness, vehicle ambient",
+                "conditions": {
+                    "ambientTemperature": 40
+                },
+                "excitationsPerPort": [
+                    {
+                        "port": "BODY",
+                        "excitation": {
+                            "frequency": 0,
+                            "current": {
+                                "processed": {
+                                    "label": "rectangular",
+                                    "peak": 0.0,
+                                    "offset": 0.0,
+                                    "rms": 0.0
+                                }
+                            },
+                            "voltage": {
+                                "processed": {
+                                    "label": "rectangular",
+                                    "peak": 0.0,
+                                    "offset": 0.0,
+                                    "rms": 0.0
+                                }
+                            },
+                            "name": "No conduction - a bare housing is the insulating body; its terminals carry the current"
+                        }
+                    }
+                ]
+            }
+        ],
+        "designRequirements": {
+            "name": "Bare housing for the VAL-U-LOK harness, 6 positions",
+            "accessoryKind": "housing",
+            "hostSeries": "VAL-U-LOK",
+            "minimumPositions": 6
+        }
+    },
+    "connectorAccessory": {
+        "manufacturerInfo": {
+            "name": "TE Connectivity",
+            "reference": "1969604-6",
+            "status": "production",
+            "description": "6 Position, Plug, Housing, Crimp, Wire-to-Wire, UL 94V-2, 4.2 mm [.165 in] Centerline, 2 Row, 600 VAC, Wire & Cable, Power & Signal",
+            "datasheetInfo": {
+                "part": {
+                    "partNumber": "1969604-6",
+                    "series": "VAL-U-LOK",
+                    "description": "6 Position, Plug, Housing, Crimp, Wire-to-Wire, UL 94V-2, 4.2 mm [.165 in] Centerline, 2 Row, 600 VAC, Wire & Cable, Power & Signal"
+                },
+                "hostSystem": {
+                    "series": "VAL-U-LOK"
+                },
+                "mechanical": {
+                    "positions": 6,
+                    "rows": 2,
+                    "pitch": 0.0042
+                },
+                "electrical": {
+                    "ratedVoltage": 600
+                },
+                "accessoryDetails": {
+                    "kind": "housing",
+                    "housingStyle": "plug",
+                    "contactTermination": "crimp",
+                    "flammabilityRating": "V-2"
+                },
+                "provenance": [
+                    {
+                        "source": "manufacturerParametric",
+                        "sourceName": "TE Connectivity product catalogue (te.com)",
+                        "sourceUrl": "https://www.te.com/en/product-1969604-6.html",
+                        "retrievedDate": "2026-10-23",
+                        "fields": [
+                            "accessoryDetails.contactTermination",
+                            "accessoryDetails.flammabilityRating",
+                            "accessoryDetails.housingStyle",
+                            "accessoryDetails.kind",
+                            "electrical.ratedVoltage",
+                            "hostSystem.series",
+                            "mechanical.pitch",
+                            "mechanical.positions",
+                            "mechanical.rows",
+                            "part.description",
+                            "part.series"
+                        ],
+                        "verification": "valuesReadFromSource",
+                        "verificationDate": "2026-10-23"
+                    }
+                ]
+            }
+        },
+        "distributorsInfo": []
+    },
+    "outputs": [
+        {}
+    ]
+}

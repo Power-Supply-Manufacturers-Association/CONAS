@@ -3,7 +3,7 @@
     "$id": "https://psma.com/conas/connectorAccessory.json",
     "$comment": "SPDX-License-Identifier: MIT",
     "title": "connectorAccessory",
-    "description": "A connector-system ACCESSORY: a real, orderable part that belongs to a connector system but is not itself a mated connector — backshells, bare crimp/solder contacts, hoods and shells, caps, marker cards, TPA/CPA retainers, cable glands, seals, mounting hardware, jumper bars, splices, contact inserts, transceiver cages, RF adapters, tooling, coding keys, EMI shields, LED holders, sealing plugs and IC sockets. These parts CANNOT be described by connector.json: it requires part + electrical + mechanical + familyDetails, and an accessory is structurally missing three of the four (a backshell carries no current, has no connector mechanics, and belongs to no connector family — it clips onto one). The record is an IDENTITY plus a HOST-SYSTEM REFERENCE plus, where the vendor publishes them, a temperature range, a position count and (for bare contacts only) real ratings. accessoryDetails is a two-branch closed oneOf: one shared shape whose 'kind' enumerates the twenty classes that share one field profile, and a distinct 'contact' branch for bare contacts, whose shape genuinely differs.",
+    "description": "A connector-system ACCESSORY: a real, orderable part that belongs to a connector system but is not itself a mated connector — backshells, bare crimp/solder contacts, hoods and shells, caps, marker cards, TPA/CPA retainers, cable glands, seals, mounting hardware, jumper bars, splices, contact inserts, transceiver cages, RF adapters, tooling, coding keys, EMI shields, LED holders, sealing plugs, IC sockets and bare connector housings (the insulating body of a connector half, sold without its terminals and without a current rating of its own). These parts CANNOT be described by connector.json: it requires part + electrical + mechanical + familyDetails, and an accessory is structurally missing three of the four (a backshell carries no current, has no connector mechanics, and belongs to no connector family — it clips onto one). The record is an IDENTITY plus a HOST-SYSTEM REFERENCE plus, where the vendor publishes them, a temperature range, a position count and (for bare contacts only) real ratings. accessoryDetails is a three-branch closed oneOf: one shared shape whose 'kind' enumerates the twenty classes that share one field profile, a distinct 'contact' branch for bare contacts, and a distinct 'housing' branch for bare housings, whose shapes genuinely differ.",
     "type": "object",
     "additionalProperties": false,
     "properties": {
@@ -62,7 +62,7 @@
     },
     "$defs": {
         "accessoryKindGeneric": {
-            "description": "The twenty accessory classes that share one field profile (identity + host system + optional temperature/positions, differing by three or four descriptors). 'contact' is deliberately NOT here — bare contacts carry real ratings and a genuinely different shape, so they get their own union branch. 'other' is an explicit, closed escape hatch for the long tail of one-off accessories (grounding blocks, shunts, backplates, motor connection kits); it is a named class, not an open door.",
+            "description": "The twenty accessory classes that share one field profile (identity + host system + optional temperature/positions, differing by three or four descriptors). 'contact' and 'housing' are deliberately NOT here — bare contacts carry real ratings, and bare housings are position-counted mating halves that accept terminals; each shape genuinely differs, so each gets its own union branch. 'other' is an explicit, closed escape hatch for the long tail of one-off accessories (grounding blocks, shunts, backplates, motor connection kits); it is a named class, not an open door.",
             "type": "string",
             "enum": [
                 "backshell",
@@ -88,7 +88,7 @@
             ]
         },
         "accessoryKind": {
-            "description": "Every accessory class, including 'contact'. Anchor for the requirement side (inputs/designRequirements.accessoryKind) so the selection vocabulary cannot drift from the part vocabulary. Defined as the generic twenty plus 'contact' rather than as a second list, so there is exactly one place a class is named.",
+            "description": "Every accessory class, including 'contact' and 'housing'. Anchor for the requirement side (inputs/designRequirements.accessoryKind) so the selection vocabulary cannot drift from the part vocabulary. Defined as the generic twenty plus the two branch consts rather than as a second list, so there is exactly one place a class is named.",
             "anyOf": [
                 {
                     "$ref": "#/$defs/accessoryKindGeneric"
@@ -96,6 +96,10 @@
                 {
                     "type": "string",
                     "const": "contact"
+                },
+                {
+                    "type": "string",
+                    "const": "housing"
                 }
             ]
         },
@@ -136,7 +140,44 @@
             "required": [
                 "part",
                 "accessoryDetails"
-            ]
+            ],
+            "$comment": "A housing (accessoryDetails.kind = 'housing') must state its position count, the one property every housing has and the one a buyer selects it by, and must not carry a per-contact current: a housing with a published current is the connector it forms and belongs in connector.json.",
+            "if": {
+                "required": [
+                    "accessoryDetails"
+                ],
+                "properties": {
+                    "accessoryDetails": {
+                        "required": [
+                            "kind"
+                        ],
+                        "properties": {
+                            "kind": {
+                                "const": "housing"
+                            }
+                        }
+                    }
+                }
+            },
+            "then": {
+                "required": [
+                    "mechanical"
+                ],
+                "properties": {
+                    "mechanical": {
+                        "required": [
+                            "positions"
+                        ]
+                    },
+                    "electrical": {
+                        "not": {
+                            "required": [
+                                "ratedCurrentPerContact"
+                            ]
+                        }
+                    }
+                }
+            }
         },
         "part": {
             "description": "Basic accessory part identification. The accessory class is NOT here — it is the discriminator on accessoryDetails (single source of truth), exactly as the connector family lives on familyDetails.",
@@ -225,13 +266,16 @@
             }
         },
         "accessoryDetails": {
-            "description": "Closed two-branch union, each branch pinning 'kind'. The branches are disjoint by construction: the generic branch's kind enum excludes 'contact' and the contact branch pins kind to the const 'contact', so no record can match both and none can misclassify. TWO branches rather than twenty-one because the measured field profile is near-constant across the twenty generic classes (identity + host system + three or four descriptors); duplicating one shape twenty times would be twenty copies of the same object. 'contact' is separate because its shape genuinely differs — it is the one class with real ratings, a termination, a wire gauge and a contact size.",
+            "description": "Closed three-branch union, each branch pinning 'kind'. The branches are disjoint by construction: the generic branch's kind enum excludes 'contact' and 'housing', the contact branch pins kind to the const 'contact' and the housing branch to the const 'housing', so no record can match two branches and none can misclassify. Three branches rather than twenty-two because the measured field profile is near-constant across the twenty generic classes; 'contact' and 'housing' are separate because their shapes genuinely differ (a contact is a rated conductor; a housing is the position-counted insulating body a connector half is built from).",
             "oneOf": [
                 {
                     "$ref": "#/$defs/accessoryGeneric"
                 },
                 {
                     "$ref": "#/$defs/accessoryContact"
+                },
+                {
+                    "$ref": "#/$defs/accessoryHousing"
                 }
             ]
         },
@@ -433,6 +477,57 @@
                         "contactRetention"
                     ]
                 }
+            ]
+        },
+        "accessoryHousing": {
+            "description": "A bare connector housing: the insulating body of one connector half (plug or receptacle, wire-to-wire, wire-to-board, FFC, circular, automotive, FAKRA ...), sold WITHOUT its terminals, which are ordered separately and loaded into it. Its own branch because its shape genuinely differs from the generic twenty: it is position-counted (datasheetInfo then-clause requires mechanical.positions), it is one mating half, it accepts terminals of one gender and termination style, and it carries a voltage rating but no current rating, because current is carried by the terminals and is rated for the housing-plus-terminal system. A housing whose vendor publishes a per-contact current for it is described as the connector it forms (connector.json); that boundary is enforced here by forbidding electrical.ratedCurrentPerContact on a housing record. Body polymer by reference, where it is named, lives in the shared material block (housingMaterialRef); position count, rows, pitch and locking live in the shared mechanical block, so neither is restated here.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "kind": {
+                    "type": "string",
+                    "const": "housing"
+                },
+                "housingStyle": {
+                    "description": "Which mating half this housing is (plug / receptacle), as the vendor states it. Same vocabulary as familyWireToWire.housingStyle and independent of terminal gender: a plug housing commonly carries female terminals.",
+                    "$ref": "./utils.json#/$defs/familyWireToWire/properties/housingStyle"
+                },
+                "terminalGender": {
+                    "description": "Gender of the terminals the housing accepts, when the vendor states it ('Housing for Female Terminals' -> female, 'Housing for Male Terminals' -> male). Not part.matingPolarity: a housing has no conductor of its own to be male or female.",
+                    "type": "string",
+                    "enum": [
+                        "male",
+                        "female"
+                    ]
+                },
+                "contactTermination": {
+                    "description": "Wire-side termination of the terminals the housing is designed for (e.g. crimp, idc). Same vocabulary as the contact branch's terminationStyle.",
+                    "$ref": "#/$defs/accessoryContact/properties/terminationStyle"
+                },
+                "cableExit": {
+                    "description": "Direction the cable leaves the housing, where published (FAKRA 'Cable Exit Angle 180 deg' -> straight).",
+                    "$ref": "#/$defs/accessoryGeneric/properties/cableExit"
+                },
+                "codingPosition": {
+                    "description": "Coding / keying position designation as published (FAKRA codes 'A'..'Z', automotive keying letters).",
+                    "$ref": "#/$defs/accessoryGeneric/properties/codingPosition"
+                },
+                "sealable": {
+                    "description": "Whether the housing accepts wire and interface seals (vendor 'Sealable: Yes/No'). Not environmental.sealed, which states that the MATED connector is sealed.",
+                    "type": "boolean"
+                },
+                "color": {
+                    "description": "Body colour as published (e.g. 'Black', 'Natural'). A part property, not a material one: the same polymer is sold in several colours under different part numbers.",
+                    "type": "string",
+                    "minLength": 1
+                },
+                "flammabilityRating": {
+                    "description": "UL 94 flammability class the vendor states for this housing, when the body polymer itself is not named (a named polymer belongs in material.housingMaterialRef, whose conas-materials record carries ul94Rating). Same vocabulary as the registry.",
+                    "$ref": "./conas-materials.json#/properties/environmental/properties/ul94Rating"
+                }
+            },
+            "required": [
+                "kind"
             ]
         }
     }

@@ -1,0 +1,98 @@
+{
+    "inputs": {
+        "operatingPoints": [
+            {
+                "name": "Coax harness, cabin ambient",
+                "conditions": {
+                    "ambientTemperature": 40
+                },
+                "excitationsPerPort": [
+                    {
+                        "port": "BODY",
+                        "excitation": {
+                            "frequency": 0,
+                            "current": {
+                                "processed": {
+                                    "label": "rectangular",
+                                    "peak": 0.0,
+                                    "offset": 0.0,
+                                    "rms": 0.0
+                                }
+                            },
+                            "voltage": {
+                                "processed": {
+                                    "label": "rectangular",
+                                    "peak": 0.0,
+                                    "offset": 0.0,
+                                    "rms": 0.0
+                                }
+                            },
+                            "name": "No conduction - a bare housing is the insulating body; its terminals carry the current"
+                        }
+                    }
+                ]
+            }
+        ],
+        "designRequirements": {
+            "name": "Bare Mini FAKRA housing for the MATE-AX harness, 2 positions",
+            "accessoryKind": "housing",
+            "hostSeries": "MATE-AX",
+            "minimumPositions": 2
+        }
+    },
+    "connectorAccessory": {
+        "manufacturerInfo": {
+            "name": "TE Connectivity",
+            "reference": "2306868-1",
+            "status": "production",
+            "description": "Cable-to-Cable, 180 ° Cable Exit, 2 Position, A Code, Housing for Female Terminals, 4 mm [.157 in] Centerline, Mini FAKRA, Data Connectivity Housings",
+            "datasheetInfo": {
+                "part": {
+                    "partNumber": "2306868-1",
+                    "series": "MATE-AX",
+                    "description": "Cable-to-Cable, 180 ° Cable Exit, 2 Position, A Code, Housing for Female Terminals, 4 mm [.157 in] Centerline, Mini FAKRA, Data Connectivity Housings"
+                },
+                "hostSystem": {
+                    "series": "MATE-AX"
+                },
+                "mechanical": {
+                    "positions": 2,
+                    "pitch": 0.004
+                },
+                "accessoryDetails": {
+                    "kind": "housing",
+                    "terminalGender": "female",
+                    "cableExit": "straight",
+                    "codingPosition": "A",
+                    "sealable": false
+                },
+                "provenance": [
+                    {
+                        "source": "manufacturerParametric",
+                        "sourceName": "TE Connectivity product catalogue (te.com)",
+                        "sourceUrl": "https://www.te.com/en/product-2306868-1.html",
+                        "retrievedDate": "2026-10-23",
+                        "fields": [
+                            "accessoryDetails.cableExit",
+                            "accessoryDetails.codingPosition",
+                            "accessoryDetails.kind",
+                            "accessoryDetails.sealable",
+                            "accessoryDetails.terminalGender",
+                            "hostSystem.series",
+                            "mechanical.pitch",
+                            "mechanical.positions",
+                            "part.description",
+                            "part.series"
+                        ],
+                        "verification": "valuesReadFromSource",
+                        "verificationDate": "2026-10-23"
+                    }
+                ]
+            }
+        },
+        "distributorsInfo": []
+    },
+    "outputs": [
+        {}
+    ]
+}

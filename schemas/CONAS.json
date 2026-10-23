@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://psma.com/conas/CONAS.json",
     "title": "CONAS",
-    "description": "Connector-family Agnostic Structure (CONAS). A document carries inputs, outputs, and exactly one component: either a 'connector' (a mated connector, whose family is discriminated internally on connector.datasheetInfo.familyDetails.family, because the parametric core is shared across all connector families and only a small block differs per family) or a 'connectorAccessory' (a connector-system part that is not itself a mated connector — backshell, bare contact, hood, cap, marker card, TPA retainer, gland, seal, jumper bar, cage, coding key, tool). The two are separate top-level fields, not families of one another: connector.datasheetInfo requires part + mechanical + familyDetails, plus a populated electrical block for every family except rf (an RF connector's electrical statement is familyRf.characteristicImpedance), and an accessory is structurally missing all of them but part. Folding accessories in as a fifteenth family would have forced electrical and mechanical to stop being required, re-opening the empty-block hole that minProperties:1 was added to close.",
+    "description": "Connector-family Agnostic Structure (CONAS). A document carries inputs, outputs, and exactly one component: either a 'connector' (a mated connector, whose family is discriminated internally on connector.datasheetInfo.familyDetails.family, because the parametric core is shared across all connector families and only a small block differs per family) or a 'connectorAccessory' (a connector-system part that is not itself a mated connector — backshell, bare contact, hood, cap, marker card, TPA retainer, gland, seal, jumper bar, cage, coding key, tool, bare housing). The two are separate top-level fields, not families of one another: connector.datasheetInfo requires part + mechanical + familyDetails, plus a populated electrical block for every family except rf (an RF connector's electrical statement is familyRf.characteristicImpedance), and an accessory is structurally missing all of them but part. Folding accessories in as a fifteenth family would have forced electrical and mechanical to stop being required, re-opening the empty-block hole that minProperties:1 was added to close.",
     "type": "object",
     "additionalProperties": false,
     "properties": {
@@ -17,7 +17,7 @@
             "$ref": "./connector.json"
         },
         "connectorAccessory": {
-            "description": "Connector-system accessory data (backshells, bare contacts, hoods, caps, labels, retainers, glands, seals, hardware, jumper bars, splices, contact inserts, cages, RF adapters, tooling, coding keys, EMI shields, LED holders, sealing plugs, IC sockets)",
+            "description": "Connector-system accessory data (backshells, bare contacts, hoods, caps, labels, retainers, glands, seals, hardware, jumper bars, splices, contact inserts, cages, RF adapters, tooling, coding keys, EMI shields, LED holders, sealing plugs, IC sockets, bare connector housings)",
             "title": "connectorAccessory",
             "$ref": "./connectorAccessory.json"
         },

@@ -1,0 +1,103 @@
+{
+    "inputs": {
+        "operatingPoints": [
+            {
+                "name": "Harness, engine-bay ambient",
+                "conditions": {
+                    "ambientTemperature": 85
+                },
+                "excitationsPerPort": [
+                    {
+                        "port": "BODY",
+                        "excitation": {
+                            "frequency": 0,
+                            "current": {
+                                "processed": {
+                                    "label": "rectangular",
+                                    "peak": 0.0,
+                                    "offset": 0.0,
+                                    "rms": 0.0
+                                }
+                            },
+                            "voltage": {
+                                "processed": {
+                                    "label": "rectangular",
+                                    "peak": 0.0,
+                                    "offset": 0.0,
+                                    "rms": 0.0
+                                }
+                            },
+                            "name": "No conduction - a bare housing is the insulating body; its terminals carry the current"
+                        }
+                    }
+                ]
+            }
+        ],
+        "designRequirements": {
+            "name": "Bare Econoseal housing for female terminals, 2 positions",
+            "accessoryKind": "housing",
+            "hostSeries": "Econoseal",
+            "minimumPositions": 2
+        }
+    },
+    "connectorAccessory": {
+        "manufacturerInfo": {
+            "name": "TE Connectivity",
+            "reference": "172198-1",
+            "status": "production",
+            "description": "12 V, 2 Position, Automotive Housing for Female Terminals, Wire-to-Wire, 6.5 mm [.25 in] Centerline, Natural, Wire & Cable, Power",
+            "datasheetInfo": {
+                "part": {
+                    "partNumber": "172198-1",
+                    "series": "Econoseal",
+                    "description": "12 V, 2 Position, Automotive Housing for Female Terminals, Wire-to-Wire, 6.5 mm [.25 in] Centerline, Natural, Wire & Cable, Power"
+                },
+                "hostSystem": {
+                    "series": "Econoseal"
+                },
+                "mechanical": {
+                    "positions": 2,
+                    "pitch": 0.0065
+                },
+                "environmental": {
+                    "operatingTemperature": {
+                        "minimum": -30.0,
+                        "maximum": 105.0
+                    }
+                },
+                "accessoryDetails": {
+                    "kind": "housing",
+                    "terminalGender": "female",
+                    "sealable": false,
+                    "color": "Natural"
+                },
+                "provenance": [
+                    {
+                        "source": "manufacturerParametric",
+                        "sourceName": "TE Connectivity product catalogue (te.com)",
+                        "sourceUrl": "https://www.te.com/en/product-172198-1.html",
+                        "retrievedDate": "2026-10-23",
+                        "fields": [
+                            "accessoryDetails.color",
+                            "accessoryDetails.kind",
+                            "accessoryDetails.sealable",
+                            "accessoryDetails.terminalGender",
+                            "environmental.operatingTemperature",
+                            "hostSystem.series",
+                            "mechanical.pitch",
+                            "mechanical.positions",
+                            "part.description",
+                            "part.series"
+                        ],
+                        "verification": "valuesReadFromSource",
+                        "verificationDate": "2026-10-23"
+                    }
+                ]
+            }
+        },
+        "distributorsInfo": []
+    },
+    "outputs": [
+        {}
+    ]
+}

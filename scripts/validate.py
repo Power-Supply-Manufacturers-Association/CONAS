@@ -5,6 +5,7 @@ Three gates, all of which FAIL loudly (a gate that cannot run is an error, never
   1. every schema meta-validates and EVERY $ref in it resolves through the registry
   2. every example validates against CONAS.json
   3. citizenship: every example is also a valid PEAS document (connector branch)
+plus the registry-data gate (4) and the accessory-housing negative cases (5).
 """
 import glob
 import json
@@ -142,6 +143,56 @@ def main():
                 for e in errs[:10]:
                     print("   ", list(e.path), "->", e.message)
         print(f"  registry OK ({n} records, {bad} bad): data/{data_name}")
+
+    # 5. negative cases for the accessory housing branch: each mutation of a valid
+    #    housing example MUST be rejected, and the seed / non-housing cases MUST still pass.
+    #    A missing base example is a FAILURE, not a skip.
+    base_path = os.path.join(HERE, "examples", "housing-te-1969604-6.json")
+    if not os.path.exists(base_path):
+        errors += 1
+        print("\nFAIL: housing negative gate cannot run (examples/housing-te-1969604-6.json missing)")
+    else:
+        import copy
+        base = json.load(open(base_path))
+
+        def ds(doc):
+            return doc["connectorAccessory"]["manufacturerInfo"]["datasheetInfo"]
+
+        def mutate(fn):
+            doc = copy.deepcopy(base)
+            fn(doc)
+            return doc
+
+        cases = [
+            ("housing without mechanical.positions", False,
+             lambda d: ds(d)["mechanical"].pop("positions")),
+            ("housing without mechanical block", False,
+             lambda d: ds(d).pop("mechanical")),
+            ("housing with ratedCurrentPerContact", False,
+             lambda d: ds(d)["electrical"].update(ratedCurrentPerContact=7.0)),
+            ("housing carrying generic-only shellSize", False,
+             lambda d: ds(d)["accessoryDetails"].update(shellSize="A")),
+            ("housing terminalGender hermaphroditic", False,
+             lambda d: ds(d)["accessoryDetails"].update(terminalGender="hermaphroditic")),
+            ("housing flammabilityRating 'V0'", False,
+             lambda d: ds(d)["accessoryDetails"].update(flammabilityRating="V0")),
+            ("housing contactTermination 'glue'", False,
+             lambda d: ds(d)["accessoryDetails"].update(contactTermination="glue")),
+            ("backshell carrying housing-only terminalGender", False,
+             lambda d: ds(d).update(accessoryDetails={"kind": "backshell", "terminalGender": "female"})),
+            ("non-housing kind needs no positions", True,
+             lambda d: (ds(d).pop("mechanical"), ds(d).update(accessoryDetails={"kind": "capCover"}))),
+            ("empty seed {connectorAccessory: {}}", True,
+             lambda d: d.update(connectorAccessory={})),
+        ]
+        for label, expect_valid, fn in cases:
+            ok = validator.is_valid(mutate(fn))
+            if ok != expect_valid:
+                errors += 1
+                print(f"\nFAIL housing case '{label}': {'valid' if ok else 'invalid'}, expected "
+                      f"{'valid' if expect_valid else 'invalid'}")
+            else:
+                print(f"  housing case OK ({'accepted' if expect_valid else 'rejected'}): {label}")
 
     print("\n" + ("PASS" if errors == 0 else f"FAIL ({errors} errors)"))
     sys.exit(1 if errors else 0)

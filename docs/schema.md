@@ -63,8 +63,9 @@ CONAS  (https://psma.com/conas/CONAS.json)   { inputs, outputs, oneOf[ connector
 │   │       │                      ratedVoltage, contactResistance, characteristicImpedance }
 │   │       ├─ material          → connector.json#/$defs/material   (reused verbatim)
 │   │       ├─ environmental     → connector.json#/$defs/environmental (reused verbatim)
-│   │       ├─ accessoryDetails  ◄── oneOf, TWO branches, each pinning `kind`
+│   │       ├─ accessoryDetails  ◄── oneOf, THREE branches, each pinning `kind`
 │   │       │     accessoryGeneric  kind ∈ 20 classes  │  accessoryContact  kind = contact
+│   │       │     accessoryHousing  kind = housing
 │   │       └─ provenance[]
 │   ├─ distributorsInfo[]
 │   ├─ substitutesInfo[]       ◄── PEAS substituteInfo (same as connector)
@@ -154,15 +155,15 @@ So accessories get their own top-level component, a sibling of `connector`, and
 `CONAS.json` becomes a closed two-branch `oneOf`: a document carries a `connector` **or**
 a `connectorAccessory`, never both and never neither.
 
-### Why TWO union branches, not twenty-one
+### Why THREE union branches, not twenty-two
 
 The obvious shape is one `oneOf` branch per accessory class. It is the wrong shape here:
 the measured field profile is **near-constant across the classes** — identity, plus a
 host-system pointer, plus (sometimes) a temperature range and a position count, differing
-by only three or four descriptors. Twenty-one branches would be twenty-one copies of one
+by only three or four descriptors. Twenty-two branches would be twenty-two copies of one
 object, and the house DRY rule cuts against that.
 
-So `accessoryDetails` is a `oneOf` over **two** branches:
+So `accessoryDetails` is a `oneOf` over **three** branches:
 
 - **`accessoryGeneric`** — one shared shape whose `kind` enumerates the twenty classes
   that share that profile.
@@ -170,9 +171,19 @@ So `accessoryDetails` is a `oneOf` over **two** branches:
   (`kind: "contact"`), because their shape genuinely differs: 3,944 rows, 84% with a real
   per-contact current rating, 89% with a mating polarity, plus a termination, a wire
   gauge and a contact size.
+- **`accessoryHousing`** — a distinct branch for bare connector housings
+  (`kind: "housing"`): the insulating body of one connector half, sold without its
+  terminals. Its shape differs from the generic profile the same way a contact's does: a
+  housing is **position-counted by definition** (it must state `mechanical.positions`),
+  it is **one mating half** (plug or receptacle), it **accepts terminals of one gender**
+  and one termination style, and it carries **no current rating** by construction — the
+  current belongs to the terminal-plus-housing system and is published on the terminal.
+  Putting `housingStyle` / `terminalGender` / `sealable` into the shared generic object
+  would let a cable gland carry a terminal gender.
 
-The two branches are **disjoint by construction**: the generic enum excludes `contact`
-and the contact branch pins `kind` to the `const` `"contact"`. No record can match both,
+The three branches are **disjoint by construction**: the generic enum excludes `contact`
+and `housing`, the contact branch pins `kind` to the `const` `"contact"` and the housing
+branch to the `const` `"housing"`. No record can match two,
 so nothing misclassifies — a TPA retainer cannot be silently validated as a cage, and a
 contact cannot be validated as a backshell (the MAS wire-union lesson). The union is a
 real discriminator, not decoration.
@@ -188,11 +199,11 @@ the truth. The family never asks for an empty object, so it never has to reject 
 |---|---|---|
 | `part` | **yes** | `allOf` over the PEAS `datasheetInfoPartBase` (partNumber, series, case, description) plus `matingPolarity` (male/female/hermaphroditic/genderless — meaningful mainly on bare contacts and hermaphroditic backshells), sealed with top-level `unevaluatedProperties: false`. The accessory class is **not** here: it lives on `accessoryDetails.kind`, the single source of truth, exactly as the connector family lives on `familyDetails.family` |
 | `hostSystem` | no | **The compatibility pointer, and the field that makes an accessory orderable** — "the backshell for Mini-Fit Jr., 10 circuits". `series` (the vendor SERIES string: `Mini-Fit Jr.`, `Micro-Fit+`, `AMPLIMITE`, `SFP-DD` — populated on 18,993 of 18,995 measured rows), `manufacturer` (when the host is another vendor's system), `standard` (`SFP-DD`, `Zhaga Book 18`, `MIL-DTL-38999`), `matesWithPartNumbers[]`, `shellSize`. Note this is a *vendor series*, **not** a CONAS family const |
-| `mechanical` | no | `$ref` to `conas/utils.json#/$defs/mechanical` — the **same block the connector uses**, reused unchanged and without `minProperties`. Position count, rows, pitch, mounting style and body dimensions all live here, so `accessoryDetails` never restates them |
+| `mechanical` | no (**required, with `positions`, on a housing**) | `$ref` to `conas/utils.json#/$defs/mechanical` — the **same block the connector uses**, reused unchanged and without `minProperties`. Position count, rows, pitch, mounting style and body dimensions all live here, so `accessoryDetails` never restates them |
 | `electrical` | no | A small, accessory-specific block — `ratedCurrentPerContact`, `ratedCurrentReferenceTemperature`, `ratedVoltage`, `contactResistance`, `characteristicImpedance`. Deliberately **not** the connector `electrical` block: no vendor publishes pairRatings, insulationPaths, clearance/creepage or dielectric withstanding for a backshell. Populated on the carrying classes only — bare contacts, contact inserts, jumper bars, IC sockets, coaxial contacts and RF adapters |
 | `material` | no | `$ref` to `connector.json#/$defs/material`, **reused verbatim** — the `*Ref` ids into `conas-materials` for contact base / housing / shield / seal plus the `plating` stack. An accessory's housing polymer and contact plating are the same vocabulary, so plating is *not* restated on the contact branch |
 | `environmental` | no | `$ref` to `connector.json#/$defs/environmental`, **reused verbatim**. `operatingTemperature` is the single most commonly published accessory rating (61% of measured rows) |
-| `accessoryDetails` | **yes** | The two-branch discriminated union — below |
+| `accessoryDetails` | **yes** | The three-branch discriminated union — below |
 | `provenance` | no | `$ref` to the PEAS `provenance` type; same trail as every other part |
 | `geometry` (component level, Tier 2) | no | `$ref` to `conas/utils.json#/$defs/geometry` — the same 3D type as `connector.geometry`, for the accessories that are worth modelling (cages and IC sockets have PCB footprints; backshells and hoods have bodies) |
 
@@ -253,6 +264,54 @@ class and describes nothing — it is indistinguishable from an unsourced seed w
 claiming to be a real orderable terminal, so it is rejected. This is the branch's whole
 reason for existing, and it is the one gate in the family that has a residue (see below).
 
+### `accessoryDetails` branch 3 — `accessoryHousing`
+
+A bare connector housing: the insulating body of one connector half (plug or receptacle —
+wire-to-wire, wire-to-board, FFC, circular, automotive, FAKRA …), sold **without** its
+terminals, which are ordered separately and loaded into it. `kind` is pinned to the const
+`"housing"`; every other field is optional. Every shared vocabulary is `$ref`'d inside
+CONAS, never copied.
+
+| Field | Unit / type | Source of the vocabulary |
+|---|---|---|
+| `kind` | `const: "housing"`, **required** | — |
+| `housingStyle` | enum `plug` · `receptacle` — which mating half, as the vendor states it; independent of terminal gender (a plug housing commonly carries female terminals) | `utils.json#/$defs/familyWireToWire/properties/housingStyle` |
+| `terminalGender` | enum `male` · `female` — gender of the terminals the housing accepts ("Housing for Female Terminals"). Not `part.matingPolarity`: a housing has no conductor of its own | local |
+| `contactTermination` | enum — wire-side termination of the terminals it takes (`crimp`, `idc`, …) | the contact branch's `terminationStyle` |
+| `cableExit` | enum `straight` · `rightAngle` · … (FAKRA "Cable Exit Angle 180°" → `straight`) | the generic branch's `cableExit` |
+| `codingPosition` | string, as published (FAKRA codes `A`..`Z`, automotive keying letters) | the generic branch's `codingPosition` |
+| `sealable` | boolean — accepts wire and interface seals (vendor "Sealable: Yes/No") | local |
+| `color` | string, as published (`Black`, `Natural`) — a part property: one polymer is sold in several colours under different part numbers | local |
+| `flammabilityRating` | UL 94 class the vendor states for the housing when the body polymer itself is not named | `conas-materials.json` `environmental.ul94Rating` |
+
+Two rules sit on `datasheetInfo` (an `if kind = housing / then`), because the fields they
+constrain live in the shared blocks, not in the branch:
+
+- **`mechanical.positions` is required.** A housing with no position count names nothing
+  orderable; it is the property a buyer selects it by. (`rows`, `pitch` and locking also
+  live in `mechanical` and stay optional.)
+- **`electrical.ratedCurrentPerContact` is forbidden.** `ratedVoltage` is allowed.
+
+**Boundary with `connector.json` — a housing is filed by what its vendor publishes.** A
+housing for which the vendor publishes a per-contact current *is the connector it forms*
+and is described in `connector.json` with its family (the live connector catalogue holds
+about 10k such housings, Molex/TE/Amphenol/JST/Harwin, mostly `wireToBoard` /
+`wireToWire`). A housing with **no** published current is a `connectorAccessory` of kind
+`housing`. The `then` clause enforces the second half, so nothing in the live connector
+catalogue migrates. The cost is that two housings of one system can land in different
+catalogues depending on what their vendor prints.
+
+Distinctions to keep:
+
+- `sealable` (the housing *accepts* seals) is not `environmental.sealed` (the *mated*
+  connector is sealed).
+- A vendor's "Nominal Voltage Architecture" (e.g. TE's automotive "12 V") is the vehicle
+  system voltage, **not** a rating — it is never stored as `electrical.ratedVoltage`. Only
+  an "Operating Voltage" / rated voltage is.
+- A named body polymer belongs in `material.housingMaterialRef` (whose `conas-materials`
+  record carries `ul94Rating`); `flammabilityRating` is for the housing whose vendor states
+  a UL 94 class without naming the polymer.
+
 ### Requirement side
 
 `inputs/designRequirements.json` gains two accessory-side fields alongside
@@ -260,7 +319,7 @@ reason for existing, and it is the one gate in the family that has a residue (se
 
 - **`accessoryKind`** — `$ref`s the part-side anchor
   `connectorAccessory.json#/$defs/accessoryKind` (the twenty generic classes plus
-  `contact`, defined as *one* list, not a second copy), so the selection vocabulary
+  `contact` and `housing`, defined as *one* list, not a second copy), so the selection vocabulary
   cannot drift from the part vocabulary.
 - **`hostSeries`** — the host connector system the accessory must fit. This, not the
   class, is what actually selects an accessory: a backshell only fits the series it was
