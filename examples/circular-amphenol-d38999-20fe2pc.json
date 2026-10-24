@@ -1,0 +1,132 @@
+{
+    "inputs": {
+        "operatingPoints": [
+            {
+                "name": "Avionics bay, 85 C ambient, 28 V DC on the 22D signal contacts",
+                "conditions": {
+                    "ambientTemperature": 85
+                },
+                "excitationsPerPort": [
+                    {
+                        "port": "SIGNAL",
+                        "excitation": {
+                            "frequency": 0,
+                            "current": {
+                                "processed": {
+                                    "label": "rectangular",
+                                    "peak": 1.0,
+                                    "offset": 1.0,
+                                    "rms": 1.0
+                                }
+                            },
+                            "voltage": {
+                                "processed": {
+                                    "label": "rectangular",
+                                    "peak": 28.0,
+                                    "offset": 28.0,
+                                    "rms": 28.0
+                                }
+                            }
+                        }
+                    }
+                ]
+            }
+        ],
+        "designRequirements": {
+            "name": "MIL-DTL-38999 Series III receptacle with one twinax cavity for a data pair",
+            "connectorFamily": "circular",
+            "minimumPositions": 39,
+            "requiredVoltageRating": 200
+        }
+    },
+    "connector": {
+        "manufacturerInfo": {
+            "name": "Amphenol Aerospace",
+            "reference": "D38999/20FE2PC",
+            "family": "MIL-DTL-38999 Series III",
+            "description": "MIL-DTL-38999 Series III wall mounting receptacle, shell size 17, insert arrangement 17-2, 39 contacts, pin insert",
+            "datasheetUrl": "https://www.amphenol-aerospace.com/resources/literature/view/38999-catalog",
+            "datasheetInfo": {
+                "part": {
+                    "partNumber": "D38999/20FE2PC",
+                    "series": "MIL-DTL-38999 Series III",
+                    "matingPolarity": "male",
+                    "description": "MIL-DTL-38999 Series III wall mounting receptacle, shell size 17, insert arrangement 17-2, 39 contacts, pin insert"
+                },
+                "electrical": {
+                    "ratedVoltage": 400.0,
+                    "dielectricWithstandingVoltage": 1300.0
+                },
+                "mechanical": {
+                    "positions": 39,
+                    "mountingStyle": "panel",
+                    "matingCycles": 500
+                },
+                "familyDetails": {
+                    "family": "circular",
+                    "shellSize": "17",
+                    "coding": "C",
+                    "couplingType": "threaded"
+                },
+                "provenance": [
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Amphenol Aerospace MIL-DTL-38999 catalogue",
+                        "sourceUrl": "https://www.amphenol-aerospace.com/resources/literature/view/38999-catalog",
+                        "retrievedDate": "2026-10-10",
+                        "fields": [
+                            "part.matingPolarity",
+                            "mechanical.positions",
+                            "mechanical.mountingStyle",
+                            "familyDetails.shellSize",
+                            "familyDetails.coding"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-10-10",
+                        "verificationMethod": "Insert Availability chart and How to Order (Military) key decoded for this order code"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Amphenol Aerospace MIL-DTL-38999 catalogue",
+                        "sourceUrl": "https://www.amphenol-aerospace.com/resources/literature/view/38999-catalog",
+                        "retrievedDate": "2026-10-10",
+                        "fields": [
+                            "electrical.ratedVoltage",
+                            "electrical.dielectricWithstandingVoltage"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-10-10",
+                        "verificationMethod": "Service rating M: suggested operating voltage 400 VAC rms, test voltage 1300 VRMS at sea level"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Amphenol Aerospace MIL-DTL-38999 catalogue",
+                        "sourceUrl": "https://www.amphenol-aerospace.com/resources/literature/view/38999-catalog",
+                        "retrievedDate": "2026-10-10",
+                        "fields": [
+                            "mechanical.matingCycles"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-10-10",
+                        "verificationMethod": "500 Cycle contacts"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Amphenol Aerospace MIL-DTL-38999 catalogue",
+                        "sourceUrl": "https://www.amphenol-aerospace.com/resources/literature/view/38999-catalog",
+                        "retrievedDate": "2026-10-10",
+                        "fields": [
+                            "familyDetails.couplingType"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-10-10",
+                        "verificationMethod": "Triple Start Threads"
+                    }
+                ]
+            }
+        }
+    },
+    "outputs": [
+        {}
+    ]
+}

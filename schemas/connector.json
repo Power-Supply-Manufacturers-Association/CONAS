@@ -115,7 +115,7 @@
                 "mechanical",
                 "familyDetails"
             ],
-            "$comment": "electrical (populated, with ratedCurrentPerContact) is required for every connector family EXCEPT rf. An RF/coaxial connector's electrical statement is familyRf: characteristicImpedance (required there), frequencyRange and maxVswr. Most RF vendors (Hirose, Amphenol RF, Molex RF) publish no voltage, current or resistance figure for these parts, so an rf part may omit electrical; when it carries one, minProperties still requires it to state something.",
+            "$comment": "electrical (populated) is required for every connector family EXCEPT rf, and ratedCurrentPerContact is required on every family EXCEPT rf and circular. An RF/coaxial connector's electrical statement is familyRf: characteristicImpedance (required there), frequencyRange and maxVswr. Most RF vendors (Hirose, Amphenol RF, Molex RF) publish no voltage, current or resistance figure for these parts, so an rf part may omit electrical; when it carries one, minProperties still requires it to state something. A circular connector must still carry a populated electrical block, but may omit ratedCurrentPerContact: MIL-DTL-38999 and similar inserts mix power/signal cavities with coaxial and twinax cavities that have no test current in the contact-rating table, and the lowest rating of the other cavities would misstate the unrated ones. Stating it whenever the vendor prints it is a data rule enforced at ingest.",
             "if": {
                 "required": [
                     "familyDetails"
@@ -138,11 +138,31 @@
                 "required": [
                     "electrical"
                 ],
-                "properties": {
-                    "electrical": {
-                        "required": [
-                            "ratedCurrentPerContact"
-                        ]
+                "if": {
+                    "required": [
+                        "familyDetails"
+                    ],
+                    "properties": {
+                        "familyDetails": {
+                            "required": [
+                                "family"
+                            ],
+                            "properties": {
+                                "family": {
+                                    "const": "circular"
+                                }
+                            }
+                        }
+                    }
+                },
+                "then": true,
+                "else": {
+                    "properties": {
+                        "electrical": {
+                            "required": [
+                                "ratedCurrentPerContact"
+                            ]
+                        }
                     }
                 }
             }
@@ -264,7 +284,7 @@
                     }
                 },
                 "ratedCurrentPerContact": {
-                    "description": "Maximum continuous current per contact at reference ambient, in A.",
+                    "description": "Maximum continuous current per contact at reference ambient, in A. Required on every family except rf and circular. A circular connector omits it when the vendor publishes none (for example a MIL-DTL-38999 insert with coaxial or twinax cavities, which carry no DC current rating). Never derived from a different contact's rating.",
                     "type": "number",
                     "minimum": 0
                 },
