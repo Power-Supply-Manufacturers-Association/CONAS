@@ -292,6 +292,39 @@
                     "description": "Ambient temperature the per-contact current rating is referenced to, in Celsius.",
                     "type": "number"
                 },
+                "ratedCurrentByContactType": {
+                    "description": "Hybrid connectors whose contact types carry different ratings: one entry per type the vendor rates. ratedCurrentPerContact is unchanged.",
+                    "type": "array",
+                    "minItems": 2,
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                            "contactType": {
+                                "description": "Kind of contact this rating applies to.",
+                                "type": "string",
+                                "enum": [
+                                    "power",
+                                    "signal",
+                                    "coaxial"
+                                ]
+                            },
+                            "positions": {
+                                "description": "Number of contacts of this type.",
+                                "type": "integer",
+                                "minimum": 1
+                            },
+                            "ratedCurrentPerContact": {
+                                "description": "Maximum continuous current per contact of this type at reference ambient, in A.",
+                                "type": "number",
+                                "minimum": 0
+                            }
+                        },
+                        "required": [
+                            "contactType"
+                        ]
+                    }
+                },
                 "ratedVoltage": {
                     "description": "Maximum continuous working voltage, in V.",
                     "type": "number",

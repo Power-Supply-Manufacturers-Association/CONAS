@@ -406,6 +406,10 @@
                 "family": {
                     "const": "circular"
                 },
+                "interfaceStandard": {
+                    "description": "Standard the connector conforms to, as the vendor names it (e.g. 'MIL-DTL-38999 Series III', 'MIL-DTL-5015', 'IEC 61076-2-101'). Same field as familyDataInterface.interfaceStandard.",
+                    "type": "string"
+                },
                 "shellSize": {
                     "description": "Manufacturer shell size code (e.g. 'M8', 'M12', '13').",
                     "type": "string"

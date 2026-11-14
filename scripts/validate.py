@@ -194,6 +194,52 @@ def main():
             else:
                 print(f"  housing case OK ({'accepted' if expect_valid else 'rejected'}): {label}")
 
+    # 6. circular interfaceStandard and hybrid per-contact-type current: valid forms are
+    #    accepted, malformed ones rejected. A missing base example is a FAILURE, not a skip.
+    cbase_path = os.path.join(HERE, "examples", "circular-amphenol-d38999-20fe2pc.json")
+    if not os.path.exists(cbase_path):
+        errors += 1
+        print("\nFAIL: circular gate cannot run (examples/circular-amphenol-d38999-20fe2pc.json missing)")
+    else:
+        import copy
+        cbase = json.load(open(cbase_path))
+
+        def cds(doc):
+            return doc["connector"]["manufacturerInfo"]["datasheetInfo"]
+
+        def cmut(fn):
+            doc = copy.deepcopy(cbase)
+            fn(doc)
+            return doc
+
+        hybrid = [{"contactType": "power", "positions": 4, "ratedCurrentPerContact": 130.0},
+                  {"contactType": "signal", "positions": 30}]
+        ccases = [
+            ("circular with interfaceStandard", True, lambda d: None),
+            ("circular interfaceStandard not a string", False,
+             lambda d: cds(d)["familyDetails"].update(interfaceStandard=38999)),
+            ("hybrid power + signal ratings", True,
+             lambda d: cds(d)["electrical"].update(ratedCurrentByContactType=copy.deepcopy(hybrid))),
+            ("ratedCurrentByContactType with one entry", False,
+             lambda d: cds(d)["electrical"].update(ratedCurrentByContactType=copy.deepcopy(hybrid[:1]))),
+            ("ratedCurrentByContactType unknown contactType", False,
+             lambda d: cds(d)["electrical"].update(ratedCurrentByContactType=[hybrid[0], {"contactType": "fiber"}])),
+            ("ratedCurrentByContactType entry without contactType", False,
+             lambda d: cds(d)["electrical"].update(ratedCurrentByContactType=[hybrid[0], {"positions": 3}])),
+            ("ratedCurrentByContactType extra key", False,
+             lambda d: cds(d)["electrical"].update(ratedCurrentByContactType=[hybrid[0], dict(hybrid[1], voltage=600)])),
+            ("ratedCurrentByContactType negative current", False,
+             lambda d: cds(d)["electrical"].update(ratedCurrentByContactType=[hybrid[0], dict(hybrid[1], ratedCurrentPerContact=-1)])),
+        ]
+        for label, expect_valid, fn in ccases:
+            ok = validator.is_valid(cmut(fn))
+            if ok != expect_valid:
+                errors += 1
+                print(f"\nFAIL circular case '{label}': {'valid' if ok else 'invalid'}, expected "
+                      f"{'valid' if expect_valid else 'invalid'}")
+            else:
+                print(f"  circular case OK ({'accepted' if expect_valid else 'rejected'}): {label}")
+
     print("\n" + ("PASS" if errors == 0 else f"FAIL ({errors} errors)"))
     sys.exit(1 if errors else 0)
 

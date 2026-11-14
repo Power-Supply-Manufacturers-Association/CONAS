@@ -64,6 +64,7 @@
                 },
                 "familyDetails": {
                     "family": "circular",
+                    "interfaceStandard": "MIL-DTL-38999 Series III",
                     "shellSize": "17",
                     "coding": "C",
                     "couplingType": "threaded"
