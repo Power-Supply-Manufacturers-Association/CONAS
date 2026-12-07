@@ -150,6 +150,9 @@
                     "$ref": "#/$defs/familyWireToWire"
                 },
                 {
+                    "$ref": "#/$defs/familyRackAndPanel"
+                },
+                {
                     "$ref": "#/$defs/familyTerminalBlock"
                 },
                 {
@@ -294,6 +297,38 @@
                 },
                 "secondaryLock": {
                     "description": "Whether a secondary terminal-retention feature (TPA / lock plate) is present.",
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "family"
+            ]
+        },
+        "familyRackAndPanel": {
+            "description": "Rack-and-panel (drawer) connector half: a multi-contact rectangular plug or receptacle fixed to a rack, drawer, chassis panel or board and mated by sliding the unit home or by actuating (jack) screws, often without sight of the interface (e.g. EDAC 516, JST RPJ, TE ARINC 600 and Quadrax rack-and-panel inserts). Contacts terminate by crimp, solder or wire wrap on the non-mating side, or as PCB tails (then mechanical.mountingStyle 'tht' and no termination here). Pitch, positions, rows, locking (actuating/jack screws = 'screwLock') and ratings are the shared blocks; hermaphroditic contacts are part.matingPolarity 'hermaphroditic'. A housing sold without contacts is a connectorAccessory of kind 'housing', not this family.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "family": {
+                    "const": "rackAndPanel"
+                },
+                "housingStyle": {
+                    "description": "Which mating half this connector is (plug / receptacle), as the vendor states it. Same vocabulary as familyWireToWire.housingStyle and independent of part.matingPolarity.",
+                    "$ref": "#/$defs/familyWireToWire/properties/housingStyle"
+                },
+                "termination": {
+                    "description": "Contact termination on the non-mating side when it is not a PCB tail: crimp, solderCup, solderEyelet (a tail with a hole the wire is soldered through; EDAC 'Wire Hole'), wireWrap (a square post for wrapped wire), taperPin (a tapered tail that takes a push-on taper-pin terminal; EDAC 'Tapered Tail'). Absent = PCB tail (see mechanical.mountingStyle) or not stated.",
+                    "type": "string",
+                    "enum": [
+                        "crimp",
+                        "solderCup",
+                        "solderEyelet",
+                        "wireWrap",
+                        "taperPin"
+                    ]
+                },
+                "blindMate": {
+                    "description": "True when the vendor states that the pair mates blind (guide pins or a floating mount that aligns the halves as the drawer or unit slides home). Absent = not stated; never inferred from the family.",
                     "type": "boolean"
                 }
             },

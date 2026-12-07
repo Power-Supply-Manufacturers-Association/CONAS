@@ -27,6 +27,7 @@ data/
 examples/
   pin-header-2x5-254.json          worked WR-PHD doc exercising both tiers
   wire-to-wire-minifit-jr-6.json   Molex Mini-Fit Jr. 5557 receptacle (wireToWire)
+  rack-and-panel-edac-516-038-540-101.json  EDAC 516 38-contact wire-wrap plug, hermaphroditic contacts (rackAndPanel)
   busbar-littelfuse-880118.json    Littelfuse 250 A stud busbar (busbar)
   ac-inlet-schurter-6100-4115.json SCHURTER IEC C14 snap-in inlet (acInlet)
   backshell-molex-2047230010.json  Molex Mini-Fit Jr. hermaphroditic backshell (accessory, kind backshell)

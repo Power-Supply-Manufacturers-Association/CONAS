@@ -1,0 +1,125 @@
+{
+    "inputs": {
+        "operatingPoints": [
+            {
+                "name": "Rack drawer signal and power interface",
+                "conditions": {
+                    "ambientTemperature": 60
+                },
+                "excitationsPerPort": [
+                    {
+                        "port": "CONTACT_1",
+                        "excitation": {
+                            "frequency": 0,
+                            "current": {
+                                "processed": {
+                                    "label": "rectangular",
+                                    "peak": 5.0,
+                                    "offset": 5.0,
+                                    "rms": 5.0
+                                }
+                            },
+                            "voltage": {
+                                "processed": {
+                                    "label": "rectangular",
+                                    "peak": 28.0,
+                                    "offset": 28.0,
+                                    "rms": 28.0
+                                }
+                            }
+                        }
+                    }
+                ]
+            }
+        ],
+        "designRequirements": {
+            "name": "38-position rack-and-panel plug",
+            "connectorFamily": "rackAndPanel",
+            "minimumPositions": 38,
+            "requiredCurrentPerContact": 5.0
+        }
+    },
+    "connector": {
+        "manufacturerInfo": {
+            "name": "EDAC",
+            "reference": "516-038-540-101",
+            "datasheetUrl": "https://files.edac.net/edac/content/516/516-038-540-101%20-%20EDAC%20Rack%20and%20Panel%20Connector.PDF",
+            "family": "516 Series",
+            "description": "516 Series Rack & Panel Connector with 38 Wire Wrap type contacts. The tails are .050\" x .024\" (1.27mm x 0.61mm) thick and .600\" (15.24mm) long in a Plug style connector. The insulator is Green DAP with no cover and an actuating screw and polarizing hardware.",
+            "datasheetInfo": {
+                "part": {
+                    "partNumber": "516-038-540-101",
+                    "series": "516",
+                    "description": "516 Series Rack & Panel Connector with 38 Wire Wrap type contacts. The tails are .050\" x .024\" (1.27mm x 0.61mm) thick and .600\" (15.24mm) long in a Plug style connector. The insulator is Green DAP with no cover and an actuating screw and polarizing hardware.",
+                    "matingPolarity": "hermaphroditic"
+                },
+                "electrical": {
+                    "ratedCurrentPerContact": 8.5,
+                    "contactResistance": {
+                        "maximum": 0.01
+                    },
+                    "insulationResistance": 5000000000.0,
+                    "dielectricWithstandingVoltage": 2000
+                },
+                "mechanical": {
+                    "positions": 38,
+                    "pitch": 0.00381,
+                    "locking": "screwLock"
+                },
+                "environmental": {
+                    "operatingTemperature": {
+                        "minimum": -40,
+                        "maximum": 125
+                    }
+                },
+                "familyDetails": {
+                    "family": "rackAndPanel",
+                    "housingStyle": "plug",
+                    "termination": "wireWrap"
+                },
+                "provenance": [
+                    {
+                        "source": "manufacturerDatabase",
+                        "sourceName": "EDAC part search",
+                        "sourceUrl": "https://edac.net/search?terms=516-038-540-101",
+                        "retrievedDate": "2026-12-07",
+                        "fields": [
+                            "part.partNumber",
+                            "part.description",
+                            "part.series",
+                            "mechanical.positions",
+                            "familyDetails.housingStyle",
+                            "familyDetails.termination",
+                            "mechanical.locking"
+                        ],
+                        "verification": "partNamed",
+                        "verificationMethod": "The EDAC search result for this exact part number prints the listing text from which the listed fields were read.",
+                        "verificationDate": "2026-12-07"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "EDAC series page",
+                        "sourceUrl": "https://edac.net/series/516",
+                        "retrievedDate": "2026-12-07",
+                        "fields": [
+                            "part.matingPolarity",
+                            "electrical.ratedCurrentPerContact",
+                            "electrical.contactResistance",
+                            "electrical.insulationResistance",
+                            "electrical.dielectricWithstandingVoltage",
+                            "mechanical.pitch",
+                            "environmental.operatingTemperature"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationMethod": "The series page states these for the whole series (Edacon hermaphroditic contacts; 8.5 A; 10 milliohms max; 5000 megohms min; 2000 VAC rms; .150 in contact spacing; -40 to +125 C for diallyl phthalate insulators); it does not list the individual part.",
+                        "verificationDate": "2026-12-07"
+                    }
+                ]
+            }
+        },
+        "distributorsInfo": []
+    },
+    "outputs": [
+        {}
+    ]
+}

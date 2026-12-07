@@ -240,6 +240,47 @@ def main():
             else:
                 print(f"  circular case OK ({'accepted' if expect_valid else 'rejected'}): {label}")
 
+    # 7. rackAndPanel family (Alf approved 2026-12-07): the EDAC 516 example is accepted, its
+    #    termination vocabulary and closed shape are enforced, and the PCB-tail form (no
+    #    termination, mountingStyle tht) is accepted. A missing base example is a FAILURE.
+    rbase_path = os.path.join(HERE, "examples", "rack-and-panel-edac-516-038-540-101.json")
+    if not os.path.exists(rbase_path):
+        errors += 1
+        print("\nFAIL: rackAndPanel gate cannot run (examples/rack-and-panel-edac-516-038-540-101.json missing)")
+    else:
+        import copy
+        rbase = json.load(open(rbase_path))
+
+        def rfd(doc):
+            return doc["connector"]["manufacturerInfo"]["datasheetInfo"]["familyDetails"]
+
+        def rmut(fn):
+            doc = copy.deepcopy(rbase)
+            fn(doc)
+            return doc
+
+        def pc_tail(d):
+            rfd(d).pop("termination")
+            d["connector"]["manufacturerInfo"]["datasheetInfo"]["mechanical"]["mountingStyle"] = "tht"
+
+        rcases = [
+            ("EDAC 516 wire-wrap plug", True, lambda d: None),
+            ("PCB-tail form (no termination, mountingStyle tht)", True, pc_tail),
+            ("blindMate stated", True, lambda d: rfd(d).update(blindMate=True)),
+            ("unknown termination", False, lambda d: rfd(d).update(termination="pcTail")),
+            ("unknown housingStyle", False, lambda d: rfd(d).update(housingStyle="drawer")),
+            ("extra key on the closed variant", False, lambda d: rfd(d).update(cover="metalSideEntry")),
+            ("blindMate not a boolean", False, lambda d: rfd(d).update(blindMate="yes")),
+        ]
+        for label, expect_valid, fn in rcases:
+            ok = validator.is_valid(rmut(fn))
+            if ok != expect_valid:
+                errors += 1
+                print(f"\nFAIL rackAndPanel case '{label}': {'valid' if ok else 'invalid'}, expected "
+                      f"{'valid' if expect_valid else 'invalid'}")
+            else:
+                print(f"  rackAndPanel case OK ({'accepted' if expect_valid else 'rejected'}): {label}")
+
     print("\n" + ("PASS" if errors == 0 else f"FAIL ({errors} errors)"))
     sys.exit(1 if errors else 0)
 

@@ -19,6 +19,7 @@
                         "boardToBoard",
                         "wireToBoard",
                         "wireToWire",
+                        "rackAndPanel",
                         "terminalBlock",
                         "fpcFfc",
                         "cardEdge",
