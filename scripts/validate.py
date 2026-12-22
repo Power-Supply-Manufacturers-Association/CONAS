@@ -230,6 +230,20 @@ def main():
              lambda d: cds(d)["electrical"].update(ratedCurrentByContactType=[hybrid[0], dict(hybrid[1], voltage=600)])),
             ("ratedCurrentByContactType negative current", False,
              lambda d: cds(d)["electrical"].update(ratedCurrentByContactType=[hybrid[0], dict(hybrid[1], ratedCurrentPerContact=-1)])),
+            # RJ45 modular jacks may omit ratedCurrentPerContact (Alf approved 2026-12-22); other
+            # dataInterface connectors (and non-circular families) still must state it.
+            ("RJ45 jack without ratedCurrentPerContact", True,
+             lambda d: (cds(d).update(familyDetails={"family": "dataInterface", "interfaceStandard": "RJ45"}),
+                        cds(d)["electrical"].pop("ratedCurrentPerContact", None))),
+            ("RJ45 jack with ratedCurrentPerContact", True,
+             lambda d: (cds(d).update(familyDetails={"family": "dataInterface", "interfaceStandard": "RJ45"}),
+                        cds(d)["electrical"].update(ratedCurrentPerContact=1.5))),
+            ("USB dataInterface without ratedCurrentPerContact", False,
+             lambda d: (cds(d).update(familyDetails={"family": "dataInterface", "interfaceStandard": "USB"}),
+                        cds(d)["electrical"].pop("ratedCurrentPerContact", None))),
+            ("dataInterface without interfaceStandard or ratedCurrentPerContact", False,
+             lambda d: (cds(d).update(familyDetails={"family": "dataInterface"}),
+                        cds(d)["electrical"].pop("ratedCurrentPerContact", None))),
         ]
         for label, expect_valid, fn in ccases:
             ok = validator.is_valid(cmut(fn))
