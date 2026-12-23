@@ -6,6 +6,7 @@ Three gates, all of which FAIL loudly (a gate that cannot run is an error, never
   2. every example validates against CONAS.json
   3. citizenship: every example is also a valid PEAS document (connector branch)
 plus the registry-data gate (4) and the accessory-housing negative cases (5).
+  8. dataInterface frequencyCurves (PEAS frequencyCurve, RJ45 magnetic jacks only).
 """
 import glob
 import json
@@ -294,6 +295,59 @@ def main():
                       f"{'valid' if expect_valid else 'invalid'}")
             else:
                 print(f"  rackAndPanel case OK ({'accepted' if expect_valid else 'rejected'}): {label}")
+
+    # 8. frequencyCurves on familyDataInterface (PEAS frequencyCurve): allowed only on an RJ45
+    #    jack with integrated magnetics, with the LAN quantities. Base = the circular example
+    #    turned into an RJ45 magnetic jack; a missing base example is a FAILURE.
+    if not os.path.exists(cbase_path):
+        errors += 1
+        print("\nFAIL: frequencyCurves gate cannot run (examples/circular-amphenol-d38999-20fe2pc.json missing)")
+    else:
+        import copy
+
+        def lan(**kw):
+            c = {"quantity": "insertionLoss", "unit": "dB", "basis": "typical",
+                 "excitationPort": "TD", "responsePort": "J1-J2",
+                 "conditions": {"referenceImpedance": 100.0},
+                 "xData": [1.0e6, 1.0e7, 1.0e8], "yData": [0.6, 0.4, 1.0]}
+            c.update(kw)
+            return {k: v for k, v in c.items() if v is not None}
+
+        def jack(curves, **family):
+            doc = copy.deepcopy(cbase)
+            fd = {"family": "dataInterface", "interfaceStandard": "RJ45", "integratedMagnetics": True,
+                  "frequencyCurves": curves}
+            fd.update(family)
+            doc["connector"]["manufacturerInfo"]["datasheetInfo"]["familyDetails"] = {k: v for k, v in fd.items() if v is not None}
+            return doc
+
+        no_ref = lan(conditions={"temperature": 25.0})
+        fcases = [
+            ("RJ45 magnetic jack, insertion loss", True, jack([lan()])),
+            ("RJ45 magnetic jack, return loss + crosstalk + CMRR", True,
+             jack([lan(quantity="returnLoss", responsePort=None),
+                   lan(quantity="crosstalk", excitationPort="TX", responsePort="RX", yData=[50.0, 45.0, 35.0]),
+                   lan(quantity="commonModeRejection", yData=[45.0, 40.0, 30.0])])),
+            ("impedance is not a LAN-jack quantity", False,
+             jack([lan(quantity="impedance", unit="Ohm", responsePort=None)])),
+            ("unknown quantity 'next'", False, jack([lan(quantity="next")])),
+            ("curves on a USB dataInterface", False, jack([lan()], interfaceStandard="USB-C")),
+            ("curves on an RJ45 jack without integratedMagnetics", False, jack([lan()], integratedMagnetics=None)),
+            ("curves on an RJ45 jack with integratedMagnetics false", False, jack([lan()], integratedMagnetics=False)),
+            ("insertion loss in Ohm", False, jack([lan(unit="Ohm")])),
+            ("dB curve without referenceImpedance", False, jack([no_ref])),
+            ("crosstalk without responsePort", False, jack([lan(quantity="crosstalk", responsePort=None)])),
+            ("empty frequencyCurves array", False, jack([])),
+            ("RJ45 magnetic jack without curves (existing records)", True, jack(None)),
+        ]
+        for label, expect_valid, doc in fcases:
+            ok = validator.is_valid(doc)
+            if ok != expect_valid:
+                errors += 1
+                print(f"\nFAIL frequencyCurves case '{label}': {'valid' if ok else 'invalid'}, expected "
+                      f"{'valid' if expect_valid else 'invalid'}")
+            else:
+                print(f"  frequencyCurves case OK ({'accepted' if expect_valid else 'rejected'}): {label}")
 
     print("\n" + ("PASS" if errors == 0 else f"FAIL ({errors} errors)"))
     sys.exit(1 if errors else 0)

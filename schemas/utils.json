@@ -555,12 +555,50 @@
                 },
                 "integratedLeds": {
                     "type": "boolean"
+                },
+                "frequencyCurves": {
+                    "description": "Transmission characteristics of the integrated LAN magnetics versus frequency (PEAS frequencyCurve), one entry per quantity, channel / port pair, basis and condition set. Allowed quantities: insertionLoss, returnLoss, crosstalk, commonModeRejection. Only on an RJ45 jack with integrated magnetics (interfaceStandard 'RJ45', integratedMagnetics true).",
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                        "$ref": "https://psma.com/peas/utils.json#/$defs/frequencyCurve",
+                        "properties": {
+                            "quantity": {
+                                "enum": [
+                                    "insertionLoss",
+                                    "returnLoss",
+                                    "crosstalk",
+                                    "commonModeRejection"
+                                ]
+                            }
+                        }
+                    }
                 }
             },
             "required": [
                 "family",
                 "interfaceStandard"
-            ]
+            ],
+            "if": {
+                "required": [
+                    "frequencyCurves"
+                ]
+            },
+            "then": {
+                "required": [
+                    "interfaceStandard",
+                    "integratedMagnetics"
+                ],
+                "properties": {
+                    "interfaceStandard": {
+                        "const": "RJ45"
+                    },
+                    "integratedMagnetics": {
+                        "const": true
+                    }
+                }
+            }
         },
         "familyPower": {
             "description": "Dedicated power connectors and DC power jacks (e.g. WR-MPC/NPC high-current, WR-DC barrel jacks). Distinguished from signal families by per-contact current in the tens of amperes and, for barrel jacks, a coaxial power interface.",
