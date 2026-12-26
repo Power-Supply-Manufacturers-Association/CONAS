@@ -8,6 +8,7 @@ Three gates, all of which FAIL loudly (a gate that cannot run is an error, never
 plus the registry-data gate (4) and the accessory-housing negative cases (5).
   8. dataInterface frequencyCurves (PEAS frequencyCurve, RJ45 magnetic jacks only).
   9. one list of connector families; schemaVersion on the root.
+ 10. objects built on a PEAS base: unknown and forbidden keys rejected; aecQualification inherited.
 """
 import glob
 import json
@@ -374,6 +375,28 @@ def main():
             print(f"\nFAIL root case '{label}': expected {'valid' if expect_valid else 'invalid'}")
         else:
             print(f"  root case OK ({'accepted' if expect_valid else 'rejected'}): {label}")
+
+    # 10. manufacturerInfo, part and mechanical extend a PEAS base: an unknown key and the PEAS
+    #     keys that have another home in CONAS are rejected; an inherited key is accepted.
+    for example, comp in (("pin-header-2x5-254.json", "connector"), ("housing-te-1969604-6.json", "connectorAccessory")):
+        good_aec = {"standard": "Q200", "grade": 1}
+        for block, key, value, expect_valid in (
+            ("mi", "notAField", 1, False), ("mi", "series", "X", False), ("mi", "spiceModel", {}, False),
+            ("mi", "provenance", [{"source": "manufacturerDatasheet"}], False),
+            ("part", "notAField", 1, False), ("part", "aecQualification", good_aec, True),
+            ("part", "aecQualification", {"grade": 1}, False), ("part", "aecQualification", "AEC-Q200", False),
+            ("mechanical", "notAField", 1, False), ("mechanical", "weight", 0.001, True),
+            ("mechanical", "pinout", [{"pin": "1", "function": "passive"}], False),
+            ("mechanical", "landPattern", {}, False),
+        ):
+            doc = json.load(open(os.path.join(HERE, "examples", example)))
+            mi = doc[comp]["manufacturerInfo"]
+            (mi if block == "mi" else mi["datasheetInfo"][block])[key] = value
+            if validator.is_valid(doc) != expect_valid:
+                errors += 1
+                print(f"\nFAIL base case {comp}.{block}.{key}={value}: expected {'valid' if expect_valid else 'invalid'}")
+            else:
+                print(f"  base case OK ({'accepted' if expect_valid else 'rejected'}): {comp}.{block}.{key}")
 
     print("\n" + ("PASS" if errors == 0 else f"FAIL ({errors} errors)"))
     sys.exit(1 if errors else 0)

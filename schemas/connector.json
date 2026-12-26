@@ -7,41 +7,24 @@
     "additionalProperties": false,
     "properties": {
         "manufacturerInfo": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-                "name": {
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/name"
+            "allOf": [
+                {
+                    "$ref": "./utils.json#/$defs/manufacturerInfo"
                 },
-                "reference": {
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/reference"
-                },
-                "status": {
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/status"
-                },
-                "description": {
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/description"
-                },
-                "orderCode": {
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/orderCode"
-                },
-                "orderableCodes": {
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/orderableCodes"
-                },
-                "datasheetUrl": {
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/datasheetUrl"
-                },
-                "family": {
-                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo/properties/family"
-                },
-                "datasheetInfo": {
-                    "$ref": "#/$defs/datasheetInfo"
+                {
+                    "type": "object",
+                    "properties": {
+                        "datasheetInfo": {
+                            "$ref": "#/$defs/datasheetInfo"
+                        }
+                    },
+                    "required": [
+                        "name",
+                        "datasheetInfo"
+                    ]
                 }
-            },
-            "required": [
-                "name",
-                "datasheetInfo"
-            ]
+            ],
+            "unevaluatedProperties": false
         },
         "distributorsInfo": {
             "description": "Where to buy this component",
@@ -214,10 +197,6 @@
                 {
                     "type": "object",
                     "properties": {
-                        "partNumber": {},
-                        "series": {},
-                        "case": {},
-                        "description": {},
                         "matingPolarity": {
                             "description": "Physical mating polarity (which side carries the protruding contacts). Form factor / role is encoded by the connector family and mounting style, not here.",
                             "$ref": "#/$defs/matingPolarity"
@@ -225,11 +204,10 @@
                         "matchcodeDescription": {
                             "type": "string"
                         }
-                    },
-                    "additionalProperties": false,
-                    "required": []
+                    }
                 }
-            ]
+            ],
+            "unevaluatedProperties": false
         },
         "mating": {
             "description": "Tier 1: the interchangeability surface — which counterparts this part mates with and under what mechanical contract. Cross-referencing needs this to answer 'does it mate with the existing counterpart?' rather than 'is it parametrically similar?'. Vendors publish the relation series-level (TE typed+orderable, Samtec getsolutionatormates, Molex series, Phoenix inverse edge, WAGO companions).",

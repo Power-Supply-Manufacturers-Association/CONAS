@@ -4,8 +4,30 @@
     "title": "CONAS utils",
     "description": "Shared sub-schemas for CONAS: the connector mechanical block, the deratingCurve primitive, the family-discriminated union (familyDetails), and the Tier-2 geometry and contactSystem blocks.",
     "$defs": {
+        "manufacturerInfo": {
+            "description": "PEAS manufacturerInfo as connectors and accessories use it. Open base: each adds its datasheetInfo and seals with unevaluatedProperties:false. The series is stated in datasheetInfo.part.series and the provenance in datasheetInfo.provenance, so those two keys are forbidden here, and so is spiceModel, which is not a connector field.",
+            "allOf": [
+                {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/manufacturerInfo"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "series": {
+                            "not": {}
+                        },
+                        "provenance": {
+                            "not": {}
+                        },
+                        "spiceModel": {
+                            "not": {}
+                        }
+                    }
+                }
+            ]
+        },
         "mechanical": {
-            "description": "Shared connector mechanical specs — extends the PEAS datasheetInfoMechanical body-dimension mixin. Positions/pitch/rows are here (shared across nearly all families); only genuinely family-unique mechanics live in familyDetails.",
+            "description": "Shared connector mechanical specs — extends the PEAS datasheetInfoMechanical body-dimension mixin. Positions/pitch/rows are here (shared across nearly all families); only genuinely family-unique mechanics live in familyDetails. The inherited pinout and landPattern are forbidden: a connector states them in contactSystem (contacts and nets) and in geometry.pcbFootprint.",
             "allOf": [
                 {
                     "$ref": "https://psma.com/peas/utils.json#/$defs/datasheetInfoMechanical"
@@ -13,13 +35,6 @@
                 {
                     "type": "object",
                     "properties": {
-                        "length": {},
-                        "width": {},
-                        "height": {},
-                        "diameter": {},
-                        "weight": {},
-                        "shapeType": {},
-                        "assemblyType": {},
                         "positions": {
                             "description": "Number of contact positions (pole count / way count).",
                             "type": "integer",
@@ -101,11 +116,17 @@
                         "case": {
                             "type": "string",
                             "description": "Package/footprint code where the manufacturer publishes one."
+                        },
+                        "pinout": {
+                            "not": {}
+                        },
+                        "landPattern": {
+                            "not": {}
                         }
-                    },
-                    "additionalProperties": false
+                    }
                 }
-            ]
+            ],
+            "unevaluatedProperties": false
         },
         "deratingCurve": {
             "description": "Derating curve as paired arrays. Index-aligned: amplitude[i] is the rated fraction (0..1) at temperature[i] in Celsius.",
