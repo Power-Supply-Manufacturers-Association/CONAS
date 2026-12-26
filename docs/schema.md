@@ -7,7 +7,7 @@ Vendor-neutral JSON Schema (draft 2020-12) data model for electrical/electronic 
 ## At a glance
 
 ```
-CONAS  (https://psma.com/conas/CONAS.json)   { inputs, outputs, oneOf[ connector | connectorAccessory ] }
+CONAS  (https://psma.com/conas/CONAS.json)   { schemaVersion?, inputs, outputs, oneOf[ connector | connectorAccessory ] }
 │
 ├─ inputs
 │   ├─ operatingPoints[]        → PEAS multiPortOperatingPoint (per-net current/voltage + ambient)
@@ -326,7 +326,7 @@ Distinctions to keep:
 ### Requirement side
 
 `inputs/designRequirements.json` gains two accessory-side fields alongside
-`connectorFamily`:
+`connectorFamily` (itself a `$ref` to `utils.json#/$defs/connectorFamily`, the one list of family names):
 
 - **`accessoryKind`** — `$ref`s the part-side anchor
   `connectorAccessory.json#/$defs/accessoryKind` (the twenty generic classes plus

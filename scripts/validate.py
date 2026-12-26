@@ -7,6 +7,7 @@ Three gates, all of which FAIL loudly (a gate that cannot run is an error, never
   3. citizenship: every example is also a valid PEAS document (connector branch)
 plus the registry-data gate (4) and the accessory-housing negative cases (5).
   8. dataInterface frequencyCurves (PEAS frequencyCurve, RJ45 magnetic jacks only).
+  9. one list of connector families; schemaVersion on the root.
 """
 import glob
 import json
@@ -348,6 +349,31 @@ def main():
                       f"{'valid' if expect_valid else 'invalid'}")
             else:
                 print(f"  frequencyCurves case OK ({'accepted' if expect_valid else 'rejected'}): {label}")
+
+    # 9. utils.json#/$defs/connectorFamily is the same list as the `family` constants of the
+    #    familyDetails variants, the requirement side reads it, and the root takes schemaVersion.
+    defs = registry.get_or_retrieve("https://psma.com/conas/utils.json").value.contents["$defs"]
+    consts = [defs[b["$ref"].rsplit("/", 1)[1]]["properties"]["family"]["const"]
+              for b in defs["familyDetails"]["oneOf"]]
+    if defs["connectorFamily"]["enum"] != consts:
+        errors += 1
+        print(f"\nFAIL: connectorFamily {defs['connectorFamily']['enum']} differs from the family constants {consts}")
+    else:
+        print(f"  connectorFamily OK: {len(consts)} families, same list as the familyDetails variants")
+    base9 = json.load(open(os.path.join(HERE, "examples", "pin-header-2x5-254.json")))
+    for label, expect_valid, version, family in (
+        ("schemaVersion 1.0.0, family rackAndPanel", True, "1.0.0", "rackAndPanel"),
+        ("schemaVersion '1.0'", False, "1.0", "rackAndPanel"),
+        ("required family unknown", False, "1.0.0", "header"),
+    ):
+        doc = json.loads(json.dumps(base9))
+        doc["schemaVersion"] = version
+        doc["inputs"]["designRequirements"]["connectorFamily"] = family
+        if validator.is_valid(doc) != expect_valid:
+            errors += 1
+            print(f"\nFAIL root case '{label}': expected {'valid' if expect_valid else 'invalid'}")
+        else:
+            print(f"  root case OK ({'accepted' if expect_valid else 'rejected'}): {label}")
 
     print("\n" + ("PASS" if errors == 0 else f"FAIL ({errors} errors)"))
     sys.exit(1 if errors else 0)

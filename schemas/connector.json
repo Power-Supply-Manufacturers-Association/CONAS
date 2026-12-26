@@ -194,6 +194,17 @@
                 }
             }
         },
+        "matingPolarity": {
+            "title": "matingPolarity",
+            "description": "Physical mating polarity: which side carries the protruding contacts.",
+            "type": "string",
+            "enum": [
+                "male",
+                "female",
+                "hermaphroditic",
+                "genderless"
+            ]
+        },
         "part": {
             "description": "Basic connector part identification. The connector family is NOT here — it is the discriminator on familyDetails (single source of truth).",
             "allOf": [
@@ -209,13 +220,7 @@
                         "description": {},
                         "matingPolarity": {
                             "description": "Physical mating polarity (which side carries the protruding contacts). Form factor / role is encoded by the connector family and mounting style, not here.",
-                            "type": "string",
-                            "enum": [
-                                "male",
-                                "female",
-                                "hermaphroditic",
-                                "genderless"
-                            ]
+                            "$ref": "#/$defs/matingPolarity"
                         },
                         "matchcodeDescription": {
                             "type": "string"
@@ -428,13 +433,7 @@
                             },
                             "materialGroup": {
                                 "description": "IEC 60664-1 insulating material group of the surface the creepage runs across (I: CTI>=600, II: 400-599, IIIa: 175-399, IIIb: 100-174). When the housing polymer is known, the material's CTI in conas-materials is the primary source; this field carries the vendor's own declaration.",
-                                "type": "string",
-                                "enum": [
-                                    "I",
-                                    "II",
-                                    "IIIa",
-                                    "IIIb"
-                                ]
+                                "$ref": "https://psma.com/peas/utils.json#/$defs/isolationRating/properties/materialGroup"
                             },
                             "ratingContext": {
                                 "description": "Which approval regime the figures belong to when a vendor declares several (e.g. 'IEC/VDE', 'UL/CSA').",

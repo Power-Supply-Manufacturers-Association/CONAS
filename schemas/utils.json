@@ -184,6 +184,28 @@
                 }
             ]
         },
+        "connectorFamily": {
+            "title": "connectorFamily",
+            "description": "Every connector family: the `family` constants of the familyDetails variants, in the same order. Referenced by the requirement side (inputs/designRequirements.json connectorFamily). A new variant is added here in the same change.",
+            "type": "string",
+            "enum": [
+                "pinHeaderSocket",
+                "boardToBoard",
+                "wireToBoard",
+                "wireToWire",
+                "rackAndPanel",
+                "terminalBlock",
+                "fpcFfc",
+                "cardEdge",
+                "circular",
+                "rf",
+                "dataInterface",
+                "power",
+                "busbar",
+                "acInlet",
+                "solderPad"
+            ]
+        },
         "familyPinHeaderSocket": {
             "type": "object",
             "additionalProperties": false,

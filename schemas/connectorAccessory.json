@@ -193,13 +193,7 @@
                     "properties": {
                         "matingPolarity": {
                             "description": "Physical mating polarity, where the accessory has one. Meaningful mainly on bare contacts (populated on 89% of them) and on hermaphroditic backshells; omit for parts that do not mate.",
-                            "type": "string",
-                            "enum": [
-                                "male",
-                                "female",
-                                "hermaphroditic",
-                                "genderless"
-                            ]
+                            "$ref": "./connector.json#/$defs/matingPolarity"
                         }
                     }
                 }
