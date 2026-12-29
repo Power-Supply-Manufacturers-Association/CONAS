@@ -59,7 +59,7 @@
                     "$ref": "#/$defs/part"
                 },
                 "electrical": {
-                    "$comment": "minProperties enforces what `required` alone cannot: draft 2020-12 satisfies `required` by key PRESENCE, so \"electrical\": {} passed while carrying no data. A required block must actually state something. Required for every family except rf (see the if/then/else below); an rf part that has no electrical figure omits the key rather than carrying an empty object.",
+                    "$comment": "minProperties enforces what `required` alone cannot: draft 2020-12 satisfies `required` by key PRESENCE, so \"electrical\": {} passed while carrying no data. A required block must actually state something. Required for every family except rf (see the if/then/else below); an rf part that has no electrical figure omits the key rather than carrying an empty object. A connector whose maker prints no single figure states its contact groups (contactGroups), each rated or marked ratingsNotPublished.",
                     "minProperties": 1,
                     "$ref": "#/$defs/electrical"
                 },
@@ -101,7 +101,7 @@
                 "mechanical",
                 "familyDetails"
             ],
-            "$comment": "electrical (populated) is required for every connector family EXCEPT rf, and ratedCurrentPerContact is required on every family EXCEPT rf and circular. An RF/coaxial connector's electrical statement is familyRf: characteristicImpedance (required there), frequencyRange and maxVswr. Most RF vendors (Hirose, Amphenol RF, Molex RF) publish no voltage, current or resistance figure for these parts, so an rf part may omit electrical; when it carries one, minProperties still requires it to state something. A circular connector must still carry a populated electrical block, but may omit ratedCurrentPerContact: MIL-DTL-38999 and similar inserts mix power/signal cavities with coaxial and twinax cavities that have no test current in the contact-rating table, and the lowest rating of the other cavities would misstate the unrated ones. An RJ45 modular jack (familyDataInterface, interfaceStandard RJ45) may also omit ratedCurrentPerContact (Alf approved 2026-12-22): magnetic jacks are rated per centre tap or per PoE pair, not per contact, and many sheets print no contact current at all. Stating it whenever the vendor prints it is a data rule enforced at ingest.",
+            "$comment": "electrical (populated) is required for every connector family EXCEPT rf, and ratedCurrentPerContact is required on every family EXCEPT rf and circular. An RF/coaxial connector's electrical statement is familyRf: characteristicImpedance (required there), frequencyRange and maxVswr. Most RF vendors (Hirose, Amphenol RF, Molex RF) publish no voltage, current or resistance figure for these parts, so an rf part may omit electrical; when it carries one, minProperties still requires it to state something. A circular connector must still carry a populated electrical block, but may omit ratedCurrentPerContact: MIL-DTL-38999 and similar inserts mix power/signal cavities with coaxial and twinax cavities that have no test current in the contact-rating table, and the lowest rating of the other cavities would misstate the unrated ones; electrical.contactGroups states such an insert group by group, and a group marked ratingsNotPublished needs provenance (see allOf). An RJ45 modular jack (familyDataInterface, interfaceStandard RJ45) may also omit ratedCurrentPerContact (Alf approved 2026-12-22): magnetic jacks are rated per centre tap or per PoE pair, not per contact, and many sheets print no contact current at all. Stating it whenever the vendor prints it is a data rule enforced at ingest.",
             "if": {
                 "required": [
                     "familyDetails"
@@ -175,7 +175,73 @@
                     }
                 }
                 }
-            }
+            },
+            "allOf": [
+                {
+                    "$comment": "A contact group marked ratingsNotPublished is a claim about the maker's documents, so it needs evidence: a provenance entry, not retracted, that comes from the maker, lists electrical.contactGroups and records that the document was read. The schema can demand the evidence, not check that the claim is true.",
+                    "if": {
+                        "required": [
+                            "electrical"
+                        ],
+                        "properties": {
+                            "electrical": {
+                                "required": [
+                                    "contactGroups"
+                                ],
+                                "properties": {
+                                    "contactGroups": {
+                                        "contains": {
+                                            "required": [
+                                                "ratingsNotPublished"
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "then": {
+                        "required": [
+                            "provenance"
+                        ],
+                        "properties": {
+                            "provenance": {
+                                "contains": {
+                                    "properties": {
+                                        "source": {
+                                            "enum": [
+                                                "manufacturerDatasheet",
+                                                "manufacturerParametric",
+                                                "manufacturerDatabase"
+                                            ]
+                                        },
+                                        "fields": {
+                                            "contains": {
+                                                "const": "electrical.contactGroups"
+                                            }
+                                        },
+                                        "verification": {
+                                            "enum": [
+                                                "seriesConfirmed",
+                                                "partNamed",
+                                                "valuesReadFromSource"
+                                            ]
+                                        },
+                                        "retracted": {
+                                            "const": false
+                                        }
+                                    },
+                                    "required": [
+                                        "source",
+                                        "fields",
+                                        "verification"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
         },
         "matingPolarity": {
             "title": "matingPolarity",
@@ -335,6 +401,102 @@
                         ]
                     }
                 },
+                "contactGroups": {
+                    "description": "Inserts that mix contact kinds: one entry per group of like contacts, with the ratings the maker prints for that group. A group the maker prints no rating for says so with ratingsNotPublished; it is never left silent and never given another group's rating. For the contacts of a group, the group's statement (a figure or ratingsNotPublished) takes precedence over the connector-level fields, which keep their meaning: a figure the maker prints for the whole connector. A figure printed for one group only is stated in that group only. Replaces ratedCurrentByContactType on a record that carries it; the two never appear together.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                            "contactType": {
+                                "description": "Kind of contact, when the maker names it.",
+                                "type": "string",
+                                "enum": [
+                                    "power",
+                                    "signal",
+                                    "coaxial",
+                                    "twinaxial",
+                                    "quadrax"
+                                ]
+                            },
+                            "contactSize": {
+                                "description": "Contact size code as the maker prints it (e.g. '22D', '8'); a code, not a length.",
+                                "type": "string",
+                                "minLength": 1
+                            },
+                            "positions": {
+                                "description": "Number of contacts in this group. The groups of one connector add up to mechanical.positions (checked at ingest: JSON Schema cannot add).",
+                                "type": "integer",
+                                "minimum": 1
+                            },
+                            "ratedCurrentPerContact": {
+                                "description": "Maximum continuous current per contact of this group, in A.",
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                            },
+                            "ratedVoltage": {
+                                "description": "Maximum continuous working voltage of this group, in V.",
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                            },
+                            "dielectricWithstandingVoltage": {
+                                "description": "Dielectric withstanding (proof) voltage of this group, in V.",
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                            },
+                            "ratingsNotPublished": {
+                                "description": "True when the maker's documents were read and print no rating for this group. Never used for a rating that was not looked for. Needs a provenance entry from the maker's documents that lists electrical.contactGroups.",
+                                "$comment": "Only true is accepted. Written as not-false because quicktype, which generates the C++ types, stops on a boolean const.",
+                                "type": "boolean",
+                                "not": {
+                                    "const": false
+                                }
+                            }
+                        },
+                        "required": [
+                            "positions"
+                        ],
+                        "anyOf": [
+                            {
+                                "required": [
+                                    "contactType"
+                                ]
+                            },
+                            {
+                                "required": [
+                                    "contactSize"
+                                ]
+                            }
+                        ],
+                        "oneOf": [
+                            {
+                                "required": [
+                                    "ratingsNotPublished"
+                                ]
+                            },
+                            {
+                                "anyOf": [
+                                    {
+                                        "required": [
+                                            "ratedCurrentPerContact"
+                                        ]
+                                    },
+                                    {
+                                        "required": [
+                                            "ratedVoltage"
+                                        ]
+                                    },
+                                    {
+                                        "required": [
+                                            "dielectricWithstandingVoltage"
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
                 "ratedVoltage": {
                     "description": "Maximum continuous working voltage, in V.",
                     "type": "number",
@@ -425,7 +587,17 @@
                     }
                 }
             },
-            "required": []
+            "required": [],
+            "dependentSchemas": {
+                "contactGroups": {
+                    "$comment": "One home per fact: contactGroups states each group's current, so the older per-type current list may not stand beside it.",
+                    "properties": {
+                        "ratedCurrentByContactType": {
+                            "not": {}
+                        }
+                    }
+                }
+            }
         },
         "material": {
             "description": "Bill of materials by reference. Every *Ref is a string id into conas-materials.json (the shared general-purpose material registry); plating carries the local thickness because it varies per part even for the same alloy.",

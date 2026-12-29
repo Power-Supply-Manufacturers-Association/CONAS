@@ -9,6 +9,7 @@ plus the registry-data gate (4) and the accessory-housing negative cases (5).
   8. dataInterface frequencyCurves (PEAS frequencyCurve, RJ45 magnetic jacks only).
   9. one list of connector families; schemaVersion on the root.
  10. objects built on a PEAS base: unknown and forbidden keys rejected; aecQualification inherited.
+ 11. electrical.contactGroups: rated or marked ratingsNotPublished with provenance, never both or neither.
 """
 import glob
 import json
@@ -397,6 +398,83 @@ def main():
                 print(f"\nFAIL base case {comp}.{block}.{key}={value}: expected {'valid' if expect_valid else 'invalid'}")
             else:
                 print(f"  base case OK ({'accepted' if expect_valid else 'rejected'}): {comp}.{block}.{key}")
+
+    # 11. electrical.contactGroups (mixed inserts): every group is rated or marked
+    #     ratingsNotPublished, never both or neither; the marker needs maker's evidence; a
+    #     record with no ratings and no marker is still refused. A missing base is a FAILURE.
+    def gdoc(name):
+        return json.load(open(os.path.join(HERE, "examples", name)))
+
+    def gds(doc):
+        return doc["connector"]["manufacturerInfo"]["datasheetInfo"]
+
+    def evidence(**kw):
+        def fn(d):
+            for e in gds(d)["provenance"]:
+                if "electrical.contactGroups" in e["fields"]:
+                    e.update(kw)
+        return fn
+
+    def group(i, drop=(), **kw):
+        def fn(d):
+            g = gds(d)["electrical"]["contactGroups"][i]
+            for k in drop:
+                g.pop(k)
+            g.update(kw)
+        return fn
+
+    def no_evidence(d):
+        gds(d)["provenance"] = [e for e in gds(d)["provenance"] if "electrical.contactGroups" not in e["fields"]]
+
+    allTwinax, mixed, quadrax = (f"circular-amphenol-{n}.json" for n in ("d38999-20fj8ae", "d38999-20fj7aa", "tv06qdt-17-2-p"))
+    byType = [{"contactType": "signal", "ratedCurrentPerContact": 5.0}, {"contactType": "coaxial"}]
+    RATED = ("ratedCurrentPerContact", "ratedVoltage", "dielectricWithstandingVoltage")
+    gcases = [
+        ("25-8, one unrated group with evidence", True, allTwinax, lambda d: None),
+        ("25-7, one rated and one unrated group", True, mixed, lambda d: None),
+        ("quadrax 17-2, two rated groups", True, quadrax, lambda d: None),
+        ("rated groups need no marker evidence", True, quadrax, no_evidence),
+        ("groups beside a whole-connector voltage", True, quadrax, lambda d: gds(d)["electrical"].update(ratedVoltage=400.0)),
+        ("evidence explicitly not retracted", True, allTwinax, evidence(retracted=False)),
+        ("electrical left out", False, allTwinax, lambda d: gds(d).pop("electrical")),
+        ("electrical {}", False, allTwinax, lambda d: gds(d).update(electrical={})),
+        ("contactGroups []", False, allTwinax, lambda d: gds(d)["electrical"].update(contactGroups=[])),
+        ("group with neither rating nor marker", False, allTwinax, group(0, drop=("ratingsNotPublished",))),
+        ("group with a voltage and the marker", False, allTwinax, group(0, ratedVoltage=500.0)),
+        ("group with a current and the marker", False, allTwinax, group(0, ratedCurrentPerContact=1.0)),
+        ("group with a proof voltage and the marker", False, allTwinax, group(0, dielectricWithstandingVoltage=1000.0)),
+        ("ratingsNotPublished false", False, allTwinax, group(0, ratingsNotPublished=False)),
+        ("ratingsNotPublished false beside a rating", False, quadrax, group(0, ratingsNotPublished=False)),
+        ("rated group stripped of its ratings", False, mixed, group(0, drop=RATED)),
+        ("group without positions", False, allTwinax, group(0, drop=("positions",))),
+        ("group naming neither type nor size", False, allTwinax, group(0, drop=("contactType", "contactSize"))),
+        ("unknown contactType", False, allTwinax, group(0, contactType="triaxial")),
+        ("extra key in a group", False, quadrax, group(0, contactResistance=0.01)),
+        ("group rated 0 V", False, quadrax, group(1, ratedVoltage=0)),
+        ("marker without its evidence entry", False, allTwinax, no_evidence),
+        ("marker without provenance", False, allTwinax, lambda d: gds(d).pop("provenance")),
+        ("marker, evidence notAttempted", False, allTwinax, evidence(verification="notAttempted")),
+        ("marker, evidence retracted", False, allTwinax, evidence(retracted=True, retractionReason="superseded")),
+        ("marker, evidence from a distributor", False, allTwinax, evidence(source="distributor")),
+        ("contactGroups beside ratedCurrentByContactType", False, quadrax,
+         lambda d: gds(d)["electrical"].update(ratedCurrentByContactType=byType)),
+        ("ratedCurrentByContactType alone (existing records)", True, quadrax,
+         lambda d: gds(d).update(electrical={"ratedCurrentByContactType": byType})),
+        ("wireToBoard with groups but no ratedCurrentPerContact", False, quadrax,
+         lambda d: gds(d).update(familyDetails={"family": "wireToBoard"})),
+        ("wireToBoard with groups and ratedCurrentPerContact", True, quadrax,
+         lambda d: (gds(d).update(familyDetails={"family": "wireToBoard"}), gds(d)["electrical"].update(ratedCurrentPerContact=5.0))),
+    ]
+    for label, expect_valid, example, fn in gcases:
+        doc = gdoc(example)
+        fn(doc)
+        ok = validator.is_valid(doc)
+        if ok != expect_valid:
+            errors += 1
+            print(f"\nFAIL contactGroups case '{label}': {'valid' if ok else 'invalid'}, expected "
+                  f"{'valid' if expect_valid else 'invalid'}")
+        else:
+            print(f"  contactGroups case OK ({'accepted' if expect_valid else 'rejected'}): {label}")
 
     print("\n" + ("PASS" if errors == 0 else f"FAIL ({errors} errors)"))
     sys.exit(1 if errors else 0)

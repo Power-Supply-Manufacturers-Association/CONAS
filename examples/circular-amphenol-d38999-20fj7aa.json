@@ -1,0 +1,144 @@
+{
+    "inputs": {
+        "operatingPoints": [
+            {
+                "name": "Avionics bay, 85 C ambient, 28 V DC on the 22D signal contacts",
+                "conditions": {
+                    "ambientTemperature": 85
+                },
+                "excitationsPerPort": [
+                    {
+                        "port": "SIGNAL",
+                        "excitation": {
+                            "frequency": 0,
+                            "current": {
+                                "processed": {
+                                    "label": "rectangular",
+                                    "peak": 1.0,
+                                    "offset": 1.0,
+                                    "rms": 1.0
+                                }
+                            },
+                            "voltage": {
+                                "processed": {
+                                    "label": "rectangular",
+                                    "peak": 28.0,
+                                    "offset": 28.0,
+                                    "rms": 28.0
+                                }
+                            }
+                        }
+                    }
+                ]
+            }
+        ],
+        "designRequirements": {
+            "name": "MIL-DTL-38999 Series III receptacle, 97 signal contacts and two twinax cavities",
+            "connectorFamily": "circular",
+            "minimumPositions": 99,
+            "requiredVoltageRating": 200
+        }
+    },
+    "connector": {
+        "manufacturerInfo": {
+            "name": "Amphenol Aerospace",
+            "reference": "D38999/20FJ7AA",
+            "family": "MIL-DTL-38999 Series III",
+            "description": "MIL-DTL-38999 Series III wall mounting receptacle, shell size 25, insert arrangement 25-7, 99 contacts (97 x 22D, 2 x 8 twinax), pin insert",
+            "datasheetUrl": "https://www.amphenol-aerospace.com/resources/literature/view/38999-catalog",
+            "datasheetInfo": {
+                "part": {
+                    "partNumber": "D38999/20FJ7AA",
+                    "series": "MIL-DTL-38999 Series III",
+                    "matingPolarity": "male",
+                    "description": "MIL-DTL-38999 Series III wall mounting receptacle, shell size 25, insert arrangement 25-7, 99 contacts (97 x 22D, 2 x 8 twinax), pin insert"
+                },
+                "electrical": {
+                    "contactGroups": [
+                        {
+                            "contactSize": "22D",
+                            "positions": 97,
+                            "ratedCurrentPerContact": 5.0,
+                            "ratedVoltage": 400.0,
+                            "dielectricWithstandingVoltage": 1300.0
+                        },
+                        {
+                            "contactType": "twinaxial",
+                            "contactSize": "8",
+                            "positions": 2,
+                            "ratingsNotPublished": true
+                        }
+                    ]
+                },
+                "mechanical": {
+                    "positions": 99,
+                    "mountingStyle": "panel"
+                },
+                "familyDetails": {
+                    "family": "circular",
+                    "shellSize": "25",
+                    "coding": "A",
+                    "interfaceStandard": "MIL-DTL-38999 Series III",
+                    "couplingType": "threaded"
+                },
+                "provenance": [
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Amphenol Aerospace MIL-DTL-38999 catalogue",
+                        "sourceUrl": "https://www.amphenol-aerospace.com/resources/literature/view/38999-catalog",
+                        "retrievedDate": "2026-12-12",
+                        "fields": [
+                            "part.matingPolarity",
+                            "mechanical.positions",
+                            "mechanical.mountingStyle",
+                            "familyDetails.shellSize",
+                            "familyDetails.coding"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-12-29",
+                        "verificationMethod": "Insert Availability chart row 25-7 (99 contacts: 97 x 22D, 2 x 8 twinax) and How to Order key decoded for this order code; chart PDF pages 3-7, insert drawing PDF page 12, How to Order PDF page 44"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Amphenol Aerospace MIL-DTL-38999 catalogue",
+                        "sourceUrl": "https://www.amphenol-aerospace.com/resources/literature/view/38999-catalog",
+                        "retrievedDate": "2026-12-12",
+                        "fields": [
+                            "familyDetails.interfaceStandard"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-12-29",
+                        "verificationMethod": "Catalogue series heading: MIL-DTL-38999 Series III"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Amphenol Aerospace MIL-DTL-38999 catalogue",
+                        "sourceUrl": "https://www.amphenol-aerospace.com/resources/literature/view/38999-catalog",
+                        "retrievedDate": "2026-12-12",
+                        "fields": [
+                            "familyDetails.couplingType"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-12-29",
+                        "verificationMethod": "Triple Start Threads"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Amphenol Aerospace MIL-DTL-38999 catalogue",
+                        "sourceUrl": "https://www.amphenol-aerospace.com/resources/literature/view/38999-catalog",
+                        "retrievedDate": "2026-12-12",
+                        "fields": [
+                            "electrical.contactGroups"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-12-29",
+                        "verificationMethod": "Insert Availability chart PDF p6 prints service rating 'M | TX' for arrangement 25-7: M (400 VAC rms suggested operating voltage, 1300 VRMS test voltage, sea level, PDF p33) for the 22D contacts, no figure for the two twinax contacts; size 22D crimp contact 5 A test current, no twinax row (PDF p31)"
+                    }
+                ]
+            }
+        }
+    },
+    "outputs": [
+        {}
+    ]
+}

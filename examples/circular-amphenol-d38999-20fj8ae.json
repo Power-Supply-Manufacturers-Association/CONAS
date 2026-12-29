@@ -1,0 +1,136 @@
+{
+    "inputs": {
+        "operatingPoints": [
+            {
+                "name": "Avionics bay, 85 C ambient, 3.3 V differential data pair",
+                "conditions": {
+                    "ambientTemperature": 85
+                },
+                "excitationsPerPort": [
+                    {
+                        "port": "TWINAX",
+                        "excitation": {
+                            "frequency": 0,
+                            "current": {
+                                "processed": {
+                                    "label": "rectangular",
+                                    "peak": 0.02,
+                                    "offset": 0.02,
+                                    "rms": 0.02
+                                }
+                            },
+                            "voltage": {
+                                "processed": {
+                                    "label": "rectangular",
+                                    "peak": 3.3,
+                                    "offset": 3.3,
+                                    "rms": 3.3
+                                }
+                            }
+                        }
+                    }
+                ]
+            }
+        ],
+        "designRequirements": {
+            "name": "MIL-DTL-38999 Series III receptacle with eight twinax cavities for data pairs",
+            "connectorFamily": "circular",
+            "minimumPositions": 8
+        }
+    },
+    "connector": {
+        "manufacturerInfo": {
+            "name": "Amphenol Aerospace",
+            "reference": "D38999/20FJ8AE",
+            "family": "MIL-DTL-38999 Series III",
+            "description": "MIL-DTL-38999 Series III wall mounting receptacle, shell size 25, insert arrangement 25-8, 8 contacts (8 x 8 twinax), pin insert",
+            "datasheetUrl": "https://www.amphenol-aerospace.com/resources/literature/view/38999-catalog",
+            "datasheetInfo": {
+                "part": {
+                    "partNumber": "D38999/20FJ8AE",
+                    "series": "MIL-DTL-38999 Series III",
+                    "matingPolarity": "male",
+                    "description": "MIL-DTL-38999 Series III wall mounting receptacle, shell size 25, insert arrangement 25-8, 8 contacts (8 x 8 twinax), pin insert"
+                },
+                "electrical": {
+                    "contactGroups": [
+                        {
+                            "contactType": "twinaxial",
+                            "contactSize": "8",
+                            "positions": 8,
+                            "ratingsNotPublished": true
+                        }
+                    ]
+                },
+                "mechanical": {
+                    "positions": 8,
+                    "mountingStyle": "panel"
+                },
+                "familyDetails": {
+                    "family": "circular",
+                    "shellSize": "25",
+                    "coding": "E",
+                    "interfaceStandard": "MIL-DTL-38999 Series III",
+                    "couplingType": "threaded"
+                },
+                "provenance": [
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Amphenol Aerospace MIL-DTL-38999 catalogue",
+                        "sourceUrl": "https://www.amphenol-aerospace.com/resources/literature/view/38999-catalog",
+                        "retrievedDate": "2026-12-12",
+                        "fields": [
+                            "part.matingPolarity",
+                            "mechanical.positions",
+                            "mechanical.mountingStyle",
+                            "familyDetails.shellSize",
+                            "familyDetails.coding"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-12-29",
+                        "verificationMethod": "Insert Availability chart row 25-8 (8 contacts: 8 x 8 twinax) and How to Order key decoded for this order code; chart PDF pages 3-7, insert drawing PDF page 12, How to Order PDF page 44"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Amphenol Aerospace MIL-DTL-38999 catalogue",
+                        "sourceUrl": "https://www.amphenol-aerospace.com/resources/literature/view/38999-catalog",
+                        "retrievedDate": "2026-12-12",
+                        "fields": [
+                            "familyDetails.interfaceStandard"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-12-29",
+                        "verificationMethod": "Catalogue series heading: MIL-DTL-38999 Series III"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Amphenol Aerospace MIL-DTL-38999 catalogue",
+                        "sourceUrl": "https://www.amphenol-aerospace.com/resources/literature/view/38999-catalog",
+                        "retrievedDate": "2026-12-12",
+                        "fields": [
+                            "familyDetails.couplingType"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-12-29",
+                        "verificationMethod": "Triple Start Threads"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Amphenol Aerospace MIL-DTL-38999 catalogue",
+                        "sourceUrl": "https://www.amphenol-aerospace.com/resources/literature/view/38999-catalog",
+                        "retrievedDate": "2026-12-12",
+                        "fields": [
+                            "electrical.contactGroups"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-12-29",
+                        "verificationMethod": "Insert Availability chart PDF p6 prints service rating 'TX' for arrangement 25-8, no letter; insert drawing PDF p12 prints 'Twinax'; the contact rating table PDF p31 has no twinax row"
+                    }
+                ]
+            }
+        }
+    },
+    "outputs": [
+        {}
+    ]
+}

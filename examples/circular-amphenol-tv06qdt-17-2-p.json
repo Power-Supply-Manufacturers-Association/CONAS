@@ -1,0 +1,154 @@
+{
+    "inputs": {
+        "operatingPoints": [
+            {
+                "name": "Avionics bay, 85 C ambient, 28 V DC on the 22D signal contacts",
+                "conditions": {
+                    "ambientTemperature": 85
+                },
+                "excitationsPerPort": [
+                    {
+                        "port": "SIGNAL",
+                        "excitation": {
+                            "frequency": 0,
+                            "current": {
+                                "processed": {
+                                    "label": "rectangular",
+                                    "peak": 1.0,
+                                    "offset": 1.0,
+                                    "rms": 1.0
+                                }
+                            },
+                            "voltage": {
+                                "processed": {
+                                    "label": "rectangular",
+                                    "peak": 28.0,
+                                    "offset": 28.0,
+                                    "rms": 28.0
+                                }
+                            }
+                        }
+                    }
+                ]
+            }
+        ],
+        "designRequirements": {
+            "name": "MIL-DTL-38999 Series III plug, 38 signal contacts and one quadrax cavity for Ethernet",
+            "connectorFamily": "circular",
+            "minimumPositions": 39
+        }
+    },
+    "connector": {
+        "manufacturerInfo": {
+            "name": "Amphenol Aerospace",
+            "reference": "TV06QDT-17-2-P",
+            "family": "MIL-DTL-38999 Series III",
+            "description": "MIL-DTL-38999 Series III straight plug with Quadrax contacts, shell size 17, insert arrangement 17-2, 38 x 22D + 1 x size 8 Quadrax pin contacts, service class QDT (Durmalon plated), keying N",
+            "datasheetUrl": "https://www.amphenol-aerospace.com/resources/literature/view/high-speed-contact-product-guide",
+            "datasheetInfo": {
+                "part": {
+                    "partNumber": "TV06QDT-17-2-P",
+                    "series": "MIL-DTL-38999 Series III",
+                    "matingPolarity": "male",
+                    "description": "MIL-DTL-38999 Series III straight plug with Quadrax contacts, shell size 17, insert arrangement 17-2, 38 x 22D + 1 x size 8 Quadrax pin contacts, service class QDT (Durmalon plated), keying N"
+                },
+                "electrical": {
+                    "contactGroups": [
+                        {
+                            "contactSize": "22D",
+                            "positions": 38,
+                            "ratedCurrentPerContact": 5.0
+                        },
+                        {
+                            "contactType": "quadrax",
+                            "contactSize": "8",
+                            "positions": 1,
+                            "ratedVoltage": 500.0
+                        }
+                    ]
+                },
+                "mechanical": {
+                    "positions": 39,
+                    "mountingStyle": "cable"
+                },
+                "familyDetails": {
+                    "family": "circular",
+                    "shellSize": "17",
+                    "coding": "N",
+                    "interfaceStandard": "MIL-DTL-38999 Series III",
+                    "couplingType": "threaded"
+                },
+                "provenance": [
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Amphenol Aerospace High Speed Contact product guide",
+                        "sourceUrl": "https://www.amphenol-aerospace.com/resources/literature/view/high-speed-contact-product-guide",
+                        "retrievedDate": "2026-12-12",
+                        "fields": [
+                            "part.matingPolarity",
+                            "mechanical.mountingStyle",
+                            "familyDetails.shellSize",
+                            "familyDetails.coding",
+                            "part.description"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-12-29",
+                        "verificationMethod": "How to Order table PDF p19: connector type TV (Tri-Start, metal shells), shell style 06 (straight plug), service class QDT (Durmalon plated), 17-2, contact type P, no letter = normal keying N"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Amphenol Aerospace High Speed Contact product guide",
+                        "sourceUrl": "https://www.amphenol-aerospace.com/resources/literature/view/high-speed-contact-product-guide",
+                        "retrievedDate": "2026-12-12",
+                        "fields": [
+                            "mechanical.positions"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-12-29",
+                        "verificationMethod": "Insert Arrangements chart PDF p7-8, arrangement 17-2: 38 x 22D + 1 x size 8"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Amphenol Aerospace High Speed Contact product guide",
+                        "sourceUrl": "https://www.amphenol-aerospace.com/resources/literature/view/high-speed-contact-product-guide",
+                        "retrievedDate": "2026-12-12",
+                        "fields": [
+                            "familyDetails.interfaceStandard",
+                            "familyDetails.couplingType"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-12-29",
+                        "verificationMethod": "How to Order table PDF p19: D38999 Series III, Tri-Start"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Amphenol Aerospace High Speed Contact product guide",
+                        "sourceUrl": "https://www.amphenol-aerospace.com/resources/literature/view/high-speed-contact-product-guide",
+                        "retrievedDate": "2026-12-12",
+                        "fields": [
+                            "electrical.contactGroups"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-12-29",
+                        "verificationMethod": "Quadrax Contacts PDF p18: size 8 Quadrax contact 500 Vrms max at sea level"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Amphenol Aerospace MIL-DTL-38999 catalogue",
+                        "sourceUrl": "https://www.amphenol-aerospace.com/resources/literature/view/38999-catalog",
+                        "retrievedDate": "2026-12-12",
+                        "fields": [
+                            "electrical.contactGroups"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-12-29",
+                        "verificationMethod": "Contact rating table PDF p31: size 22D crimp contact, 5 A test current"
+                    }
+                ]
+            }
+        }
+    },
+    "outputs": [
+        {}
+    ]
+}

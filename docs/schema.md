@@ -22,7 +22,9 @@ CONAS  (https://psma.com/conas/CONAS.json)   { schemaVersion?, inputs, outputs, 
 │   │       ├─ part            { partNumber, series, case, matingPolarity* }
 │   │       ├─ electrical      { ratedCurrentPerContact*, ratedVoltage, contactResistance,  (required except family rf; *not on circular or RJ45)
 │   │       │                    insulationResistance, dielectricWithstandingVoltage,
-│   │       │                    clearance, creepage }            (IEC 60664)
+│   │       │                    clearance, creepage,             (IEC 60664)
+│   │       │                    contactGroups[] {contactType|contactSize, positions,
+│   │       │                      ratings | ratingsNotPublished} }  (mixed inserts)
 │   │       ├─ mechanical      { positions, rows, pitch, orientation, mountingStyle,
 │   │       │                    matingCycles, insertion/withdrawal/contactNormalForce, ... }
 │   │       ├─ material        { contactBaseMaterialRef, housingMaterialRef, shieldRef,
@@ -97,7 +99,7 @@ Mirrors the RAS/CAS datasheet pattern. Three blocks are **required** on every co
 | Block | Holds |
 |---|---|
 | `part` | partNumber, series, case, description, aecQualification (AEC-Q standard + optional grade, inherited from PEAS), **matingPolarity** (male/female/hermaphroditic/genderless — physical polarity only; form factor is encoded by family + mountingStyle) |
-| `electrical` | ratedCurrentPerContact (+ reference temp), ratedVoltage, contactResistance, insulationResistance, dielectricWithstandingVoltage, **clearance**, **creepage** (IEC 60664 selection ratings), **pairRatings[]** (per-counterpart current/voltage/IP rows — several connector ratings are pair properties, not part properties; the scalars stay as the standalone/worst-case figures), **ratedCurrentByContactType[]** (hybrid connectors whose contact types carry different ratings, e.g. power and signal pins in one housing: one `{contactType: power|signal|coaxial, positions, ratedCurrentPerContact}` entry per type the vendor rates, at least two; `ratedCurrentPerContact` keeps its meaning), **insulationPaths[]** (approved 2026-08, ABT #468: per-conductor-pair IEC 60664-1 chain — from/to, creepage, clearance, workingVoltage, ratedImpulseVoltage, pollutionDegree, overvoltageCategory, materialGroup, ratingContext — making the chain's inputs co-resident by construction; the bare clearance/creepage scalars are legacy, with no reference pair). Required and populated for every family **except `rf`**, and carrying `ratedCurrentPerContact` on every family except `rf` and **`circular`**. A circular connector omits the current when the vendor prints none — MIL-DTL-38999 inserts with coaxial (`8CX`, `12CX`) or twinax (`8TX`) cavities have no test current in the Amphenol catalogue's contact-rating table, and the lowest rating of the other cavities would misstate the unrated ones, so it is never substituted. An **RJ45** modular jack (`dataInterface`, `interfaceStandard: "RJ45"`) may omit it too (approved 2026-12-22): magnetic jacks are rated per centre tap or PoE pair, not per contact, and many sheets print no contact current. Stating a vendor-printed current is an ingest rule on circular and RJ45 parts. An RF/coaxial connector's electrical statement is `familyRf` (`characteristicImpedance` required, `frequencyRange`, `maxVswr`). RF vendors (Hirose, Amphenol RF, Molex RF) print no voltage, current or resistance figure for most of these parts, so an `rf` part omits `electrical` instead of carrying `{}` |
+| `electrical` | ratedCurrentPerContact (+ reference temp), ratedVoltage, contactResistance, insulationResistance, dielectricWithstandingVoltage, **clearance**, **creepage** (IEC 60664 selection ratings), **pairRatings[]** (per-counterpart current/voltage/IP rows — several connector ratings are pair properties, not part properties; the scalars stay as the standalone/worst-case figures), **ratedCurrentByContactType[]** (hybrid connectors whose contact types carry different ratings, e.g. power and signal pins in one housing: one `{contactType: power|signal|coaxial, positions, ratedCurrentPerContact}` entry per type the vendor rates, at least two; `ratedCurrentPerContact` keeps its meaning), **contactGroups[]** (inserts whose contact groups are rated separately, or not at all — see [Contact groups](#contact-groups-electricalcontactgroups)), **insulationPaths[]** (approved 2026-08, ABT #468: per-conductor-pair IEC 60664-1 chain — from/to, creepage, clearance, workingVoltage, ratedImpulseVoltage, pollutionDegree, overvoltageCategory, materialGroup, ratingContext — making the chain's inputs co-resident by construction; the bare clearance/creepage scalars are legacy, with no reference pair). Required and populated for every family **except `rf`**, and carrying `ratedCurrentPerContact` on every family except `rf` and **`circular`**. A circular connector omits the current when the vendor prints none — MIL-DTL-38999 inserts with coaxial (`8CX`, `12CX`) or twinax (`8TX`) cavities have no test current in the Amphenol catalogue's contact-rating table, and the lowest rating of the other cavities would misstate the unrated ones, so it is never substituted. An **RJ45** modular jack (`dataInterface`, `interfaceStandard: "RJ45"`) may omit it too (approved 2026-12-22): magnetic jacks are rated per centre tap or PoE pair, not per contact, and many sheets print no contact current. Stating a vendor-printed current is an ingest rule on circular and RJ45 parts. An RF/coaxial connector's electrical statement is `familyRf` (`characteristicImpedance` required, `frequencyRange`, `maxVswr`). RF vendors (Hirose, Amphenol RF, Molex RF) print no voltage, current or resistance figure for most of these parts, so an `rf` part omits `electrical` instead of carrying `{}` |
 | `mechanical` | positions, rows, pitch/rowPitch, orientation, **mountingStyle** (board-attach axis only), matingCycles, insertion/withdrawal/**contactNormalForce**, locking, body dimensions |
 | `material` | `*Ref` ids into `conas-materials` for contact base / housing / shield / seal, plus the `plating` stack (mating + termination + underplating, with thicknesses). Material properties (UL-94, σ, εᵣ, …) live once on the referenced `conas-materials` record, never copied here |
 | `environmental` | operatingTemperature range, ipRating, sealed, **solderProcess** (solder axis only), **pollutionDegree** + **overvoltageCategory** (IEC 60664), MSL, RoHS/REACH |
@@ -125,6 +127,66 @@ Notes on the three families added 2026-07 (field surface chosen from live distri
   only when `interfaceStandard` is `"RJ45"` and `integratedMagnetics` is `true`. A plain
   jack without magnetics, or any other interface, is rejected. Vendor Touchstone stays a
   pointer in `sParameters`.
+
+### Contact groups (`electrical.contactGroups[]`)
+
+Some inserts mix contacts that the maker rates separately, or rates only in part. Arrangement
+25-7 of MIL-DTL-38999 has 97 size 22D contacts, which Amphenol rates, and 2 twinax contacts, for
+which it prints no figure. One number for the whole connector would be wrong for one of the
+groups. `contactGroups[]` states them one by one. One entry is allowed: an insert of eight twinax
+contacts is one group.
+
+| Field | Unit / type | Rule |
+|---|---|---|
+| `contactType` | enum `power` · `signal` · `coaxial` · `twinaxial` · `quadrax` | this or `contactSize`, or both |
+| `contactSize` | string — the maker's size **code** (`22D`, `8`), not a length | this or `contactType`, or both |
+| `positions` | integer | **required**: number of contacts in the group |
+| `ratedCurrentPerContact` | A | rating of this group |
+| `ratedVoltage` | V | rating of this group (working voltage) |
+| `dielectricWithstandingVoltage` | V | rating of this group (proof voltage) |
+| `ratingsNotPublished` | boolean, only `true` | the maker's documents were read and print no rating for this group |
+
+**Each group carries at least one rating or `ratingsNotPublished: true` — never both, never
+neither.** The marker is a claim about the maker's documents, so the record must back it: at least
+one `provenance[]` entry, not retracted, whose `source` is `manufacturerDatasheet`,
+`manufacturerParametric` or `manufacturerDatabase`, whose `fields` lists `electrical.contactGroups`
+and whose `verification` is `seriesConfirmed`, `partNamed` or `valuesReadFromSource`. A rating that
+nobody has looked for yet is not "not published": leave such a record out until its sheet is read.
+The schema checks that the evidence is there, not that the claim is true.
+
+**How groups relate to the connector-level fields** (`ratedCurrentPerContact`, `ratedVoltage`,
+`dielectricWithstandingVoltage`):
+
+1. The connector-level fields keep their meaning: a figure the maker prints for the whole
+   connector. A record without `contactGroups` reads exactly as it always did.
+2. A figure the maker prints for some of the contacts only goes in their group, not at connector
+   level. Never copy a figure between the two levels, and never lift the lowest or highest group
+   figure to connector level.
+3. To find a rating for the contacts of a group, read the group first. If it states the figure, use
+   it. If it is marked `ratingsNotPublished`, there is no published figure for those contacts: do
+   not use the connector-level one. If it is rated but silent on this figure, use the
+   connector-level figure when there is one; otherwise it is unknown.
+4. `ratedCurrentByContactType` and `contactGroups` never stand together in one record
+   (`dependentSchemas`): both would state the same currents. `contactGroups` also takes voltages,
+   contact sizes and unrated groups.
+5. A family that must state `ratedCurrentPerContact` still must; groups do not replace it.
+6. `contactGroups` covers every contact, so the `positions` of the groups add up to
+   `mechanical.positions`. JSON Schema cannot add; this is an ingest rule.
+
+Two real records (`examples/circular-amphenol-d38999-20fj8ae.json`, `…-20fj7aa.json`):
+
+```json
+"electrical": {"contactGroups": [
+  {"contactType": "twinaxial", "contactSize": "8", "positions": 8, "ratingsNotPublished": true}]}
+
+"electrical": {"contactGroups": [
+  {"contactSize": "22D", "positions": 97, "ratedCurrentPerContact": 5, "ratedVoltage": 400,
+   "dielectricWithstandingVoltage": 1300},
+  {"contactType": "twinaxial", "contactSize": "8", "positions": 2, "ratingsNotPublished": true}]}
+```
+
+A third, `examples/circular-amphenol-tv06qdt-17-2-p.json`, rates both of its groups (22D and
+quadrax) from two Amphenol documents, one provenance entry per document.
 
 ### Tier 2 — 3D + simulation (`connector.geometry`, `connector.contactSystem`)
 Optional, closed blocks populated only for parts you model in 3D, render, or simulate. They never dilute the Tier-1 catalog.
