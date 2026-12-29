@@ -1,0 +1,123 @@
+{
+  "inputs": {
+    "operatingPoints": [
+      {
+        "name": "1 GHz video signal, 10 mW into 75 Ohm, 25 C ambient",
+        "conditions": {
+          "ambientTemperature": 25
+        },
+        "excitationsPerPort": [
+          {
+            "port": "RF",
+            "excitation": {
+              "frequency": 1000000000.0,
+              "current": {
+                "processed": {
+                  "label": "sinusoidal",
+                  "peak": 0.01633,
+                  "offset": 0.0,
+                  "rms": 0.01155
+                }
+              },
+              "voltage": {
+                "processed": {
+                  "label": "sinusoidal",
+                  "peak": 1.225,
+                  "offset": 0.0,
+                  "rms": 0.866
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "designRequirements": {
+      "name": "75 Ohm BNC jumper, 0.6 m",
+      "connectorFamily": "cableAssembly"
+    }
+  },
+  "connector": {
+    "manufacturerInfo": {
+      "name": "Amphenol RF",
+      "reference": "095-850-164-024",
+      "datasheetUrl": "https://www.amphenolrf.com/en-us/assets/file/4065788686/",
+      "datasheetInfo": {
+        "part": {
+          "partNumber": "095-850-164-024",
+          "description": "BNC Straight Plug to BNC Straight Plug B1855A 75 Ohm 24 inches (610 mm)"
+        },
+        "electrical": {
+          "dielectricWithstandingVoltage": 500.0
+        },
+        "familyDetails": {
+          "family": "cableAssembly",
+          "ends": [
+            {
+              "kind": "connector",
+              "interface": "BNC",
+              "housingStyle": "plug",
+              "cableExit": "straight",
+              "connectorPartNumber": "112955-11"
+            },
+            {
+              "kind": "connector",
+              "interface": "BNC",
+              "housingStyle": "plug",
+              "cableExit": "straight",
+              "connectorPartNumber": "112955-11"
+            }
+          ],
+          "length": {
+            "nominal": 0.6096
+          },
+          "cable": {
+            "type": "Belden 1855A",
+            "armored": false
+          },
+          "characteristicImpedance": 75.0,
+          "frequencyRange": {
+            "minimum": 0.0,
+            "maximum": 4000000000.0
+          }
+        },
+        "provenance": [
+          {
+            "source": "manufacturerParametric",
+            "sourceName": "Amphenol RF product catalogue",
+            "sourceUrl": "https://www.amphenolrf.com/en-us/part/095-850-164-024/5191/",
+            "retrievedDate": "2026-12-12",
+            "verification": "valuesReadFromSource",
+            "verificationDate": "2026-12-29",
+            "fields": [
+              "familyDetails.ends",
+              "familyDetails.length",
+              "familyDetails.cable",
+              "familyDetails.characteristicImpedance",
+              "familyDetails.frequencyRange.maximum"
+            ]
+          },
+          {
+            "source": "manufacturerDatasheet",
+            "sourceName": "Amphenol RF customer drawing 95-850-164XXXX rev A",
+            "sourceUrl": "https://www.amphenolrf.com/en-us/assets/file/4065788686/",
+            "retrievedDate": "2026-12-12",
+            "verification": "valuesReadFromSource",
+            "verificationDate": "2026-12-29",
+            "fields": [
+              "familyDetails.ends",
+              "familyDetails.length",
+              "familyDetails.cable.type",
+              "familyDetails.characteristicImpedance",
+              "familyDetails.frequencyRange",
+              "electrical.dielectricWithstandingVoltage"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "outputs": [
+    {}
+  ]
+}

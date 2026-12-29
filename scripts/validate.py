@@ -10,6 +10,7 @@ plus the registry-data gate (4) and the accessory-housing negative cases (5).
   9. one list of connector families; schemaVersion on the root.
  10. objects built on a PEAS base: unknown and forbidden keys rejected; aecQualification inherited.
  11. electrical.contactGroups: rated or marked ratingsNotPublished with provenance, never both or neither.
+ 12. cableAssembly family: both ends stated, one electrical statement, one home per fact.
 """
 import glob
 import json
@@ -494,6 +495,121 @@ def main():
             print(f"\nFAIL derating case '{label}': expected {'valid' if expect_valid else 'invalid'}")
         else:
             print(f"  derating case OK ({'accepted' if expect_valid else 'rejected'}): {label}")
+
+    # 13. cableAssembly family: valid forms accepted, malformed ones rejected. Bases = the BNC
+    #     pigtail and the SMA test cable; a missing base example is a FAILURE, not a skip.
+    pig_name = "cable-assembly-amphenol-095-850-234-012.json"
+    test_name = "cable-assembly-amphenol-095-902-466-001.json"
+    missing = [n for n in (pig_name, test_name) if not os.path.exists(os.path.join(HERE, "examples", n))]
+    if missing:
+        errors += 1
+        print(f"\nFAIL: cableAssembly gate cannot run (missing examples: {missing})")
+    else:
+        def ads(doc):
+            return doc["connector"]["manufacturerInfo"]["datasheetInfo"]
+
+        def afd(doc):
+            return ads(doc)["familyDetails"]
+
+        def end(d, **kw):
+            afd(d)["ends"][0].update(kw)
+
+        def cable(d, **kw):
+            afd(d)["cable"].update(kw)
+
+        def band(d, **kw):
+            afd(d)["bands"][0].update(kw)
+
+        def only_impedance(d):
+            ads(d).pop("electrical")
+            ads(d).pop("mechanical")
+
+        def no_statement(d):
+            ads(d).pop("electrical")
+            afd(d).pop("characteristicImpedance")
+
+        def as_rf(d):
+            ads(d)["familyDetails"] = {"family": "rf", "characteristicImpedance": 50.0}
+
+        def as_circular_without_electrical(d):
+            ads(d)["familyDetails"] = {"family": "circular"}
+            ads(d).pop("electrical")
+
+        def bare_band(d):
+            for k in ("insertionLoss", "vswr"):
+                afd(d)["bands"][0].pop(k)
+
+        def one_figure(key):
+            def fn(d):
+                bare_band(d)
+                band(d, **{key: {"maximum": 1.5}})
+            return fn
+
+        # (label, base example, expected valid, mutation)
+        acases = [
+            ("pigtail as printed", pig_name, True, lambda d: None),
+            ("test cable as printed", test_name, True, lambda d: None),
+            ("impedance only: no electrical, no mechanical", pig_name, True, only_impedance),
+            ("electrical only: no impedance", pig_name, True, lambda d: afd(d).pop("characteristicImpedance")),
+            ("neither electrical nor impedance", pig_name, False, no_statement),
+            ("empty electrical beside an impedance", pig_name, False, lambda d: ads(d).update(electrical={})),
+            ("empty mechanical", pig_name, False, lambda d: ads(d).update(mechanical={})),
+            ("rf connector without mechanical", pig_name, False, lambda d: (as_rf(d), ads(d).pop("mechanical"))),
+            ("rf connector with matingPolarity and length", pig_name, True,
+             lambda d: (as_rf(d), ads(d)["part"].update(matingPolarity="male"),
+                        ads(d)["mechanical"].update(length={"nominal": 0.02}))),
+            ("circular connector without electrical", pig_name, False, as_circular_without_electrical),
+            ("part.matingPolarity", pig_name, False, lambda d: ads(d)["part"].update(matingPolarity="male")),
+            ("mechanical.length", pig_name, False, lambda d: ads(d)["mechanical"].update(length={"nominal": 0.3})),
+            ("no ends", pig_name, False, lambda d: afd(d).pop("ends")),
+            ("no length", pig_name, False, lambda d: afd(d).pop("length")),
+            ("no cable", pig_name, False, lambda d: afd(d).pop("cable")),
+            ("length as a bare number", pig_name, False, lambda d: afd(d).update(length=0.3048)),
+            ("extra key on the family (maxVswr)", pig_name, False, lambda d: afd(d).update(maxVswr=1.3)),
+            ("zero impedance", pig_name, False, lambda d: afd(d).update(characteristicImpedance=0)),
+            ("frequencyRange without maximum", pig_name, False, lambda d: afd(d)["frequencyRange"].pop("maximum")),
+            ("one end only", pig_name, False, lambda d: afd(d)["ends"].pop()),
+            ("three ends", pig_name, True, lambda d: afd(d)["ends"].append({"kind": "unterminated"})),
+            ("two unterminated ends", pig_name, False, lambda d: afd(d).update(ends=[{"kind": "unterminated"}] * 2)),
+            ("end of unknown kind", pig_name, False, lambda d: afd(d)["ends"].append({"kind": "tinned"})),
+            ("end without kind", pig_name, False, lambda d: afd(d)["ends"].append({"interface": "BNC"})),
+            ("empty end", pig_name, False, lambda d: afd(d)["ends"].append({})),
+            ("unterminated end with an interface", pig_name, False, lambda d: afd(d)["ends"][1].update(interface="BNC")),
+            ("connector end without interface", pig_name, False, lambda d: afd(d)["ends"][0].pop("interface")),
+            ("connector end with an empty interface", pig_name, False, lambda d: end(d, interface="")),
+            ("connector end with an extra key", pig_name, False, lambda d: end(d, gender="female")),
+            ("connector end, every optional field", pig_name, True,
+             lambda d: end(d, matingPolarity="female", codingPosition="Z", ipRating="IP67", connectorPartNumber="112955-11")),
+            ("housingStyle 'jack'", pig_name, False, lambda d: end(d, housingStyle="jack")),
+            ("matingPolarity 'plug'", pig_name, False, lambda d: end(d, matingPolarity="plug")),
+            ("cableExit 'bent'", pig_name, False, lambda d: end(d, cableExit="bent")),
+            ("bulkhead not a boolean", pig_name, False, lambda d: end(d, bulkhead="front")),
+            ("codingPosition not a string", pig_name, False, lambda d: end(d, codingPosition=1)),
+            ("ipRating not a string", pig_name, False, lambda d: end(d, ipRating=67)),
+            ("empty interfaceStandard", pig_name, False, lambda d: end(d, interfaceStandard="")),
+            ("empty connectorPartNumber", pig_name, False, lambda d: end(d, connectorPartNumber="")),
+            ("cable without type", pig_name, False, lambda d: afd(d)["cable"].pop("type")),
+            ("cable with an empty type", pig_name, False, lambda d: cable(d, type="")),
+            ("cable with a bend radius", pig_name, True, lambda d: cable(d, minimumBendRadius=0.025)),
+            ("cable with a zero bend radius", pig_name, False, lambda d: cable(d, minimumBendRadius=0)),
+            ("cable armored not a boolean", pig_name, False, lambda d: cable(d, armored="Without Armor")),
+            ("cable with an extra key", pig_name, False, lambda d: cable(d, jacket="PVC")),
+            ("empty bands", test_name, False, lambda d: afd(d).update(bands=[])),
+            ("band without a figure", test_name, False, bare_band),
+            ("band with insertionLoss only", test_name, True, one_figure("insertionLoss")),
+            ("band with returnLoss only", test_name, True, one_figure("returnLoss")),
+            ("band with vswr only", test_name, True, one_figure("vswr")),
+            ("band without frequency", test_name, False, lambda d: afd(d)["bands"][0].pop("frequency")),
+            ("band with an extra key", test_name, False, lambda d: band(d, phaseStability=5.0)),
+        ]
+        for label, name, expect_valid, fn in acases:
+            doc = json.load(open(os.path.join(HERE, "examples", name)))
+            fn(doc)
+            if validator.is_valid(doc) != expect_valid:
+                errors += 1
+                print(f"\nFAIL cableAssembly case '{label}': expected {'valid' if expect_valid else 'invalid'}")
+            else:
+                print(f"  cableAssembly case OK ({'accepted' if expect_valid else 'rejected'}): {label}")
 
     print("\n" + ("PASS" if errors == 0 else f"FAIL ({errors} errors)"))
     sys.exit(1 if errors else 0)

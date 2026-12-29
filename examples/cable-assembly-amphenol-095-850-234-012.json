@@ -1,0 +1,125 @@
+{
+  "inputs": {
+    "operatingPoints": [
+      {
+        "name": "1 GHz panel feed, 10 mW into 50 Ohm, 25 C ambient",
+        "conditions": {
+          "ambientTemperature": 25
+        },
+        "excitationsPerPort": [
+          {
+            "port": "RF",
+            "excitation": {
+              "frequency": 1000000000.0,
+              "current": {
+                "processed": {
+                  "label": "sinusoidal",
+                  "peak": 0.02,
+                  "offset": 0.0,
+                  "rms": 0.01414
+                }
+              },
+              "voltage": {
+                "processed": {
+                  "label": "sinusoidal",
+                  "peak": 1.0,
+                  "offset": 0.0,
+                  "rms": 0.7071
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "designRequirements": {
+      "name": "50 Ohm BNC panel pigtail, 0.3 m",
+      "connectorFamily": "cableAssembly"
+    }
+  },
+  "connector": {
+    "manufacturerInfo": {
+      "name": "Amphenol RF",
+      "reference": "095-850-234-012",
+      "datasheetUrl": "https://www.amphenolrf.com/en-us/assets/file/4067542916/",
+      "datasheetInfo": {
+        "part": {
+          "partNumber": "095-850-234-012",
+          "description": "BNC Straight Bulkhead Jack to Unterminated 0.085 Hand Formable 50 Ohm 12 inches (305 mm)"
+        },
+        "electrical": {
+          "dielectricWithstandingVoltage": 1000.0
+        },
+        "mechanical": {
+          "weight": 0.01999
+        },
+        "familyDetails": {
+          "family": "cableAssembly",
+          "ends": [
+            {
+              "kind": "connector",
+              "interface": "BNC",
+              "housingStyle": "receptacle",
+              "cableExit": "straight",
+              "bulkhead": true,
+              "interfaceStandard": "MIL-STD-348"
+            },
+            {
+              "kind": "unterminated"
+            }
+          ],
+          "length": {
+            "nominal": 0.3048,
+            "minimum": 0.29845,
+            "maximum": 0.31115
+          },
+          "cable": {
+            "type": "Conformable 0.085 inch",
+            "armored": false
+          },
+          "characteristicImpedance": 50.0,
+          "frequencyRange": {
+            "minimum": 0.0,
+            "maximum": 4000000000.0
+          }
+        },
+        "provenance": [
+          {
+            "source": "manufacturerParametric",
+            "sourceName": "Amphenol RF product catalogue",
+            "sourceUrl": "https://www.amphenolrf.com/en-us/part/095-850-234-012/7884/",
+            "retrievedDate": "2026-12-12",
+            "verification": "valuesReadFromSource",
+            "verificationDate": "2026-12-29",
+            "fields": [
+              "familyDetails.ends",
+              "familyDetails.length",
+              "familyDetails.cable",
+              "familyDetails.characteristicImpedance",
+              "familyDetails.frequencyRange.maximum",
+              "mechanical.weight"
+            ]
+          },
+          {
+            "source": "manufacturerDatasheet",
+            "sourceName": "Amphenol RF customer drawing 95-850-234-XXX rev A",
+            "sourceUrl": "https://www.amphenolrf.com/en-us/assets/file/4067542916/",
+            "retrievedDate": "2026-12-12",
+            "verification": "valuesReadFromSource",
+            "verificationDate": "2026-12-29",
+            "fields": [
+              "familyDetails.ends",
+              "familyDetails.length",
+              "familyDetails.characteristicImpedance",
+              "familyDetails.frequencyRange",
+              "electrical.dielectricWithstandingVoltage"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "outputs": [
+    {}
+  ]
+}

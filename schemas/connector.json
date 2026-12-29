@@ -59,12 +59,12 @@
                     "$ref": "#/$defs/part"
                 },
                 "electrical": {
-                    "$comment": "minProperties enforces what `required` alone cannot: draft 2020-12 satisfies `required` by key PRESENCE, so \"electrical\": {} passed while carrying no data. A required block must actually state something. Required for every family except rf (see the if/then/else below); an rf part that has no electrical figure omits the key rather than carrying an empty object. A connector whose maker prints no single figure states its contact groups (contactGroups), each rated or marked ratingsNotPublished.",
+                    "$comment": "minProperties enforces what `required` alone cannot: draft 2020-12 satisfies `required` by key PRESENCE, so \"electrical\": {} passed while carrying no data. A required block must actually state something. Required for every family except rf and cableAssembly (see the if/then/else and allOf below); a part of those families that has no electrical figure omits the key rather than carrying an empty object. A connector whose maker prints no single figure states its contact groups (contactGroups), each rated or marked ratingsNotPublished.",
                     "minProperties": 1,
                     "$ref": "#/$defs/electrical"
                 },
                 "mechanical": {
-                    "$comment": "minProperties enforces what `required` alone cannot: draft 2020-12 satisfies `required` by key PRESENCE, so \"mechanical\": {} passed while carrying no data. A required block must actually state something.",
+                    "$comment": "minProperties enforces what `required` alone cannot: draft 2020-12 satisfies `required` by key PRESENCE, so \"mechanical\": {} passed while carrying no data. A required block must actually state something. Required for every family except cableAssembly (see allOf below).",
                     "minProperties": 1,
                     "$ref": "./utils.json#/$defs/mechanical"
                 },
@@ -98,10 +98,9 @@
             },
             "required": [
                 "part",
-                "mechanical",
                 "familyDetails"
             ],
-            "$comment": "electrical (populated) is required for every connector family EXCEPT rf, and ratedCurrentPerContact is required on every family EXCEPT rf and circular. An RF/coaxial connector's electrical statement is familyRf: characteristicImpedance (required there), frequencyRange and maxVswr. Most RF vendors (Hirose, Amphenol RF, Molex RF) publish no voltage, current or resistance figure for these parts, so an rf part may omit electrical; when it carries one, minProperties still requires it to state something. A circular connector must still carry a populated electrical block, but may omit ratedCurrentPerContact: MIL-DTL-38999 and similar inserts mix power/signal cavities with coaxial and twinax cavities that have no test current in the contact-rating table, and the lowest rating of the other cavities would misstate the unrated ones; electrical.contactGroups states such an insert group by group, and a group marked ratingsNotPublished needs provenance (see allOf). An RJ45 modular jack (familyDataInterface, interfaceStandard RJ45) may also omit ratedCurrentPerContact (Alf approved 2026-12-22): magnetic jacks are rated per centre tap or per PoE pair, not per contact, and many sheets print no contact current at all. Stating it whenever the vendor prints it is a data rule enforced at ingest.",
+            "$comment": "mechanical (populated) is required for every connector family EXCEPT cableAssembly. electrical (populated) is required for every connector family EXCEPT rf and cableAssembly, and ratedCurrentPerContact is required on every family EXCEPT rf, cableAssembly and circular. The rules of cableAssembly are in allOf. An RF/coaxial connector's electrical statement is familyRf: characteristicImpedance (required there), frequencyRange and maxVswr. Most RF vendors (Hirose, Amphenol RF, Molex RF) publish no voltage, current or resistance figure for these parts, so an rf part may omit electrical; when it carries one, minProperties still requires it to state something. A circular connector must still carry a populated electrical block, but may omit ratedCurrentPerContact: MIL-DTL-38999 and similar inserts mix power/signal cavities with coaxial and twinax cavities that have no test current in the contact-rating table, and the lowest rating of the other cavities would misstate the unrated ones; electrical.contactGroups states such an insert group by group, and a group marked ratingsNotPublished needs provenance (see allOf). An RJ45 modular jack (familyDataInterface, interfaceStandard RJ45) may also omit ratedCurrentPerContact (Alf approved 2026-12-22): magnetic jacks are rated per centre tap or per PoE pair, not per contact, and many sheets print no contact current at all. Stating it whenever the vendor prints it is a data rule enforced at ingest.",
             "if": {
                 "required": [
                     "familyDetails"
@@ -113,7 +112,10 @@
                         ],
                         "properties": {
                             "family": {
-                                "const": "rf"
+                                "enum": [
+                                    "rf",
+                                    "cableAssembly"
+                                ]
                             }
                         }
                     }
@@ -177,6 +179,65 @@
                 }
             },
             "allOf": [
+                {
+                    "$comment": "A cable assembly states its facts in familyDetails. Its length and the polarity of each end have their home there, so mechanical.length and part.matingPolarity (one value for the whole part) are forbidden. Makers print an impedance and a frequency range for a coaxial assembly and often no voltage, current, position count or weight, so electrical and mechanical may be absent; but one electrical statement is required: a populated electrical block or characteristicImpedance. Every other family must carry mechanical.",
+                    "if": {
+                        "required": [
+                            "familyDetails"
+                        ],
+                        "properties": {
+                            "familyDetails": {
+                                "required": [
+                                    "family"
+                                ],
+                                "properties": {
+                                    "family": {
+                                        "const": "cableAssembly"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "then": {
+                        "properties": {
+                            "part": {
+                                "properties": {
+                                    "matingPolarity": {
+                                        "not": {}
+                                    }
+                                }
+                            },
+                            "mechanical": {
+                                "properties": {
+                                    "length": {
+                                        "not": {}
+                                    }
+                                }
+                            }
+                        },
+                        "anyOf": [
+                            {
+                                "required": [
+                                    "electrical"
+                                ]
+                            },
+                            {
+                                "properties": {
+                                    "familyDetails": {
+                                        "required": [
+                                            "characteristicImpedance"
+                                        ]
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    "else": {
+                        "required": [
+                            "mechanical"
+                        ]
+                    }
+                },
                 {
                     "$comment": "A contact group marked ratingsNotPublished is a claim about the maker's documents, so it needs evidence: a provenance entry, not retracted, that comes from the maker, lists electrical.contactGroups and records that the document was read. The schema can demand the evidence, not check that the claim is true.",
                     "if": {
@@ -360,7 +421,7 @@
                     }
                 },
                 "ratedCurrentPerContact": {
-                    "description": "Maximum continuous current per contact at reference ambient, in A. Required on every family except rf and circular. A circular connector omits it when the vendor publishes none (for example a MIL-DTL-38999 insert with coaxial or twinax cavities, which carry no DC current rating). Never derived from a different contact's rating.",
+                    "description": "Maximum continuous current per contact at reference ambient, in A. Required on every family except rf, cableAssembly and circular. A circular connector omits it when the vendor publishes none (for example a MIL-DTL-38999 insert with coaxial or twinax cavities, which carry no DC current rating). Never derived from a different contact's rating.",
                     "type": "number",
                     "minimum": 0
                 },

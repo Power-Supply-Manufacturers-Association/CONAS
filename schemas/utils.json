@@ -186,6 +186,9 @@
                 },
                 {
                     "$ref": "#/$defs/familySolderPad"
+                },
+                {
+                    "$ref": "#/$defs/familyCableAssembly"
                 }
             ]
         },
@@ -208,7 +211,8 @@
                 "power",
                 "busbar",
                 "acInlet",
-                "solderPad"
+                "solderPad",
+                "cableAssembly"
             ]
         },
         "familyPinHeaderSocket": {
@@ -837,6 +841,187 @@
             "required": [
                 "family"
             ]
+        },
+        "familyCableAssembly": {
+            "description": "Finished cable assembly: one orderable part made of a length of cable with a connector on at least one end (e.g. a BNC-to-BNC jumper, an SMA pigtail, an RF test cable). Each end is stated in ends[]. A connector sold loose, for the customer to fit to a cable, is not this family: a loose coaxial connector is familyRf. Ratings the maker prints for the whole assembly keep their shared homes: proof voltage, rated voltage and current in electrical, temperature in environmental, weight and mating cycles in mechanical.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "family": {
+                    "const": "cableAssembly"
+                },
+                "ends": {
+                    "description": "Every end of the assembly, one entry per end, also when two ends are identical. At least one end carries a connector: a cut length of cable with no connector is not a cable assembly.",
+                    "type": "array",
+                    "minItems": 2,
+                    "items": {
+                        "$ref": "#/$defs/cableAssemblyEnd"
+                    },
+                    "contains": {
+                        "properties": {
+                            "kind": {
+                                "const": "connector"
+                            }
+                        },
+                        "required": [
+                            "kind"
+                        ]
+                    }
+                },
+                "length": {
+                    "description": "Assembly length as the maker defines it, in m, with the printed tolerance when there is one. Convert from the unit the part is ordered in: a rounded second unit beside it is not a different length.",
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/dimensionWithTolerance"
+                },
+                "cable": {
+                    "description": "The cable between the ends.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                        "type": {
+                            "description": "Cable type as the maker prints it (e.g. 'RG-316', 'Belden 1855A', 'Times LMR-400').",
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "minimumBendRadius": {
+                            "description": "Smallest bend radius the maker allows, in m.",
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                        },
+                        "armored": {
+                            "description": "Whether the cable carries an armour, as the maker states it. Absent = not stated.",
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "type"
+                    ]
+                },
+                "characteristicImpedance": {
+                    "description": "Characteristic impedance of the assembly, in Ohm (differential for a twisted-pair or quad cable). Omitted on an assembly that is not a controlled-impedance line; electrical is then required.",
+                    "$ref": "#/$defs/familyRf/properties/characteristicImpedance"
+                },
+                "frequencyRange": {
+                    "description": "Usable frequency range of the assembly, in Hz. A range printed from DC has minimum 0.",
+                    "$ref": "#/$defs/familyRf/properties/frequencyRange"
+                },
+                "bands": {
+                    "description": "Loss and match figures the maker prints for this assembly, one entry per frequency band. A figure printed for the whole range is one band with the edges of that range. They hold for this length, never copied from another length of the series.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/cableAssemblyBand"
+                    }
+                }
+            },
+            "required": [
+                "family",
+                "ends",
+                "length",
+                "cable"
+            ]
+        },
+        "cableAssemblyEnd": {
+            "description": "One end of a cable assembly, discriminated by kind.",
+            "oneOf": [
+                {
+                    "$ref": "#/$defs/cableAssemblyConnectorEnd"
+                },
+                {
+                    "$ref": "#/$defs/cableAssemblyUnterminatedEnd"
+                }
+            ]
+        },
+        "cableAssemblyConnectorEnd": {
+            "description": "A cable end fitted with a connector.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "kind": {
+                    "const": "connector"
+                },
+                "interface": {
+                    "description": "Connector interface as the maker names it (e.g. 'BNC', 'SMA', 'RP-SMA', 'N', 'FAKRA', 'HSD'). Same vocabulary as familyRf.interface on a coaxial end.",
+                    "type": "string",
+                    "minLength": 1
+                },
+                "housingStyle": {
+                    "description": "Which mating half this end is, as the maker states it; a jack is a receptacle. It does not state the contact gender: a reverse-polarity plug carries a female contact.",
+                    "$ref": "#/$defs/familyWireToWire/properties/housingStyle"
+                },
+                "matingPolarity": {
+                    "description": "Gender of the contacts of this end, only when the maker prints it. Never inferred from plug or jack.",
+                    "$ref": "https://psma.com/conas/connector.json#/$defs/matingPolarity"
+                },
+                "cableExit": {
+                    "description": "Direction the cable leaves this connector (straight, right angle, ...).",
+                    "$ref": "https://psma.com/conas/connectorAccessory.json#/$defs/accessoryGeneric/properties/cableExit"
+                },
+                "bulkhead": {
+                    "description": "Whether this end is a bulkhead (panel feed-through) connector. Absent = not stated.",
+                    "type": "boolean"
+                },
+                "codingPosition": {
+                    "description": "Coding or keying of this end as the maker publishes it (e.g. 'Z' for a universal FAKRA end).",
+                    "$ref": "https://psma.com/conas/connectorAccessory.json#/$defs/accessoryGeneric/properties/codingPosition"
+                },
+                "ipRating": {
+                    "description": "Ingress-protection code printed for this end (e.g. 'IP67'). environmental.ipRating is used only when the maker rates the whole assembly.",
+                    "$ref": "https://psma.com/conas/connector.json#/$defs/environmental/properties/ipRating"
+                },
+                "interfaceStandard": {
+                    "description": "Standard that defines the interface, as the maker names it (e.g. 'MIL-STD-348', 'DIN 72594-1').",
+                    "type": "string",
+                    "minLength": 1
+                },
+                "connectorPartNumber": {
+                    "description": "Part number of the connector fitted to this end, when the maker prints it.",
+                    "type": "string",
+                    "minLength": 1
+                }
+            },
+            "required": [
+                "kind",
+                "interface"
+            ]
+        },
+        "cableAssemblyUnterminatedEnd": {
+            "description": "A cable end with no connector (cut, stripped or tinned): the open end of a pigtail.",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "kind": {
+                    "const": "unterminated"
+                }
+            },
+            "required": [
+                "kind"
+            ]
+        },
+        "cableAssemblyBand": {
+            "description": "One frequency band of a cable assembly: PEAS rfBandBase (band edges, insertion loss, return loss, VSWR). It must state at least one of the three figures; a bare frequency range is frequencyRange.",
+            "allOf": [
+                {
+                    "$ref": "https://psma.com/peas/utils.json#/$defs/rfBandBase"
+                }
+            ],
+            "anyOf": [
+                {
+                    "required": [
+                        "insertionLoss"
+                    ]
+                },
+                {
+                    "required": [
+                        "returnLoss"
+                    ]
+                },
+                {
+                    "required": [
+                        "vswr"
+                    ]
+                }
+            ],
+            "unevaluatedProperties": false
         },
         "wireGaugeRange": {
             "description": "Accepted conductor cross-section range. Provide AWG and/or SI area (m^2); both are common across regions.",

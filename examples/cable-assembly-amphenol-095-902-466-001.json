@@ -1,0 +1,142 @@
+{
+  "inputs": {
+    "operatingPoints": [
+      {
+        "name": "10 GHz test signal, 10 mW into 50 Ohm, 25 C ambient",
+        "conditions": {
+          "ambientTemperature": 25
+        },
+        "excitationsPerPort": [
+          {
+            "port": "RF",
+            "excitation": {
+              "frequency": 10000000000.0,
+              "current": {
+                "processed": {
+                  "label": "sinusoidal",
+                  "peak": 0.02,
+                  "offset": 0.0,
+                  "rms": 0.01414
+                }
+              },
+              "voltage": {
+                "processed": {
+                  "label": "sinusoidal",
+                  "peak": 1.0,
+                  "offset": 0.0,
+                  "rms": 0.7071
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "designRequirements": {
+      "name": "50 Ohm SMA test cable, 0.6 m, to 20 GHz",
+      "connectorFamily": "cableAssembly"
+    }
+  },
+  "connector": {
+    "manufacturerInfo": {
+      "name": "Amphenol RF",
+      "reference": "095-902-466-001",
+      "datasheetUrl": "https://www.amphenolrf.com/en-us/assets/file/4065788710/",
+      "datasheetInfo": {
+        "part": {
+          "partNumber": "095-902-466-001",
+          "description": "SMA Straight Plug to SMA Straight Plug AA-60091 50 Ohm 24 inches (610 mm)"
+        },
+        "electrical": {
+          "dielectricWithstandingVoltage": 1000.0
+        },
+        "mechanical": {
+          "matingCycles": 5000,
+          "weight": 0.06834
+        },
+        "familyDetails": {
+          "family": "cableAssembly",
+          "ends": [
+            {
+              "kind": "connector",
+              "interface": "SMA",
+              "housingStyle": "plug",
+              "cableExit": "straight"
+            },
+            {
+              "kind": "connector",
+              "interface": "SMA",
+              "housingStyle": "plug",
+              "cableExit": "straight"
+            }
+          ],
+          "length": {
+            "nominal": 0.6096
+          },
+          "cable": {
+            "type": "Times AA-60091",
+            "armored": false
+          },
+          "characteristicImpedance": 50.0,
+          "frequencyRange": {
+            "minimum": 0.0,
+            "maximum": 20000000000.0
+          },
+          "bands": [
+            {
+              "frequency": {
+                "minimum": 0.0,
+                "maximum": 20000000000.0
+              },
+              "insertionLoss": {
+                "maximum": 1.84
+              },
+              "vswr": {
+                "maximum": 1.27
+              }
+            }
+          ]
+        },
+        "provenance": [
+          {
+            "source": "manufacturerParametric",
+            "sourceName": "Amphenol RF product catalogue",
+            "sourceUrl": "https://www.amphenolrf.com/en-us/part/095-902-466-001/5376/",
+            "retrievedDate": "2026-12-12",
+            "verification": "valuesReadFromSource",
+            "verificationDate": "2026-12-29",
+            "fields": [
+              "familyDetails.ends",
+              "familyDetails.length",
+              "familyDetails.cable",
+              "familyDetails.characteristicImpedance",
+              "familyDetails.frequencyRange.maximum",
+              "familyDetails.bands.insertionLoss",
+              "mechanical.weight"
+            ]
+          },
+          {
+            "source": "manufacturerDatasheet",
+            "sourceName": "Amphenol RF customer drawing 95-902-466-XXX rev B",
+            "sourceUrl": "https://www.amphenolrf.com/en-us/assets/file/4065788710/",
+            "retrievedDate": "2026-12-12",
+            "verification": "valuesReadFromSource",
+            "verificationDate": "2026-12-29",
+            "fields": [
+              "familyDetails.ends",
+              "familyDetails.length",
+              "familyDetails.characteristicImpedance",
+              "familyDetails.frequencyRange",
+              "familyDetails.bands",
+              "electrical.dielectricWithstandingVoltage",
+              "mechanical.matingCycles"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "outputs": [
+    {}
+  ]
+}

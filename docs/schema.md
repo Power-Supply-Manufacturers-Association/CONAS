@@ -20,7 +20,7 @@ CONAS  (https://psma.com/conas/CONAS.json)   { schemaVersion?, inputs, outputs, 
 │   │   ├─ name / orderCode / datasheetUrl / ...        (PEAS shared)
 │   │   └─ datasheetInfo                ◄── TIER 1: catalog / parametric
 │   │       ├─ part            { partNumber, series, case, matingPolarity* }
-│   │       ├─ electrical      { ratedCurrentPerContact*, ratedVoltage, contactResistance,  (required except family rf; *not on circular or RJ45)
+│   │       ├─ electrical      { ratedCurrentPerContact*, ratedVoltage, contactResistance,  (required except rf and cableAssembly; *not on circular or RJ45)
 │   │       │                    insulationResistance, dielectricWithstandingVoltage,
 │   │       │                    clearance, creepage,             (IEC 60664)
 │   │       │                    contactGroups[] {contactType|contactSize, positions,
@@ -34,14 +34,15 @@ CONAS  (https://psma.com/conas/CONAS.json)   { schemaVersion?, inputs, outputs, 
 │   │       ├─ derating        { currentVsAmbient, currentVsEnergizedContacts, maxTempRise }
 │   │       ├─ mating          { matesWith[]{manufacturer, series, relation, matedHeight},
 │   │       │                    intermateabilityStandard }
-│   │       └─ familyDetails   ◄── oneOf, discriminated by `family` const  (15 variants)
+│   │       └─ familyDetails   ◄── oneOf, discriminated by `family` const  (16 variants)
 │   │             pinHeaderSocket │ boardToBoard │ wireToBoard │ wireToWire │ rackAndPanel │
 │   │             terminalBlock │
 │   │             fpcFfc │ cardEdge │ circular │ rf │ dataInterface │ power │ busbar │
-│   │             acInlet │ solderPad
+│   │             acInlet │ solderPad │ cableAssembly
 │   │             (each adds only its unique fields, e.g. rf → characteristicImpedance,
 │   │              frequencyRange, maxVswr; terminalBlock → clampType, wireGaugeRange;
-│   │              acInlet → standardSheet C1..C24, fuse/switch/filter flags)
+│   │              acInlet → standardSheet C1..C24, fuse/switch/filter flags;
+│   │              cableAssembly → ends[], length, cable, impedance, bands[])
 │   │
 │   ├─ distributorsInfo[]
 │   ├─ substitutesInfo[]       ◄── PEAS substituteInfo: successors + second sources
@@ -94,12 +95,12 @@ That argument covers *connectors*. It does **not** stretch to the accessories th
 ## Two tiers
 
 ### Tier 1 — catalog / parametric (`connector.manufacturerInfo.datasheetInfo`)
-Mirrors the RAS/CAS datasheet pattern. Three blocks are **required** on every connector — `part`, `mechanical`, `familyDetails` — and `electrical` is required on every family **except `rf`** (an RF connector's electrical statement is `familyRf`; see the `electrical` row below). Required here means *populated*, not merely present. Draft 2020-12 satisfies `required` by the key existing, so `"electrical": {}` and `"mechanical": {}` used to validate while carrying nothing; both now also carry **`minProperties: 1`**, so an empty block is rejected — and an `electrical` key that is present must still be populated, on every family. (`part` and `familyDetails` need no such guard: they cannot be empty already — `part` requires `partNumber` through the PEAS part base, and every `familyDetails` variant requires its `family` const.) Blocks:
+Mirrors the RAS/CAS datasheet pattern. Three blocks are **required** on every connector — `part`, `mechanical`, `familyDetails` — and `electrical` is required on every family **except `rf`** (an RF connector's electrical statement is `familyRf`; see the `electrical` row below). A finished **`cableAssembly`** is the one other exception: it may omit `mechanical`, and it may omit `electrical` when it states `characteristicImpedance` (see [Cable assemblies](#cable-assemblies-familydetailsfamily-cableassembly)). Required here means *populated*, not merely present. Draft 2020-12 satisfies `required` by the key existing, so `"electrical": {}` and `"mechanical": {}` used to validate while carrying nothing; both now also carry **`minProperties: 1`**, so an empty block is rejected — and an `electrical` key that is present must still be populated, on every family. (`part` and `familyDetails` need no such guard: they cannot be empty already — `part` requires `partNumber` through the PEAS part base, and every `familyDetails` variant requires its `family` const.) Blocks:
 
 | Block | Holds |
 |---|---|
 | `part` | partNumber, series, case, description, aecQualification (AEC-Q standard + optional grade, inherited from PEAS), **matingPolarity** (male/female/hermaphroditic/genderless — physical polarity only; form factor is encoded by family + mountingStyle) |
-| `electrical` | ratedCurrentPerContact (+ reference temp), ratedVoltage, contactResistance, insulationResistance, dielectricWithstandingVoltage, **clearance**, **creepage** (IEC 60664 selection ratings), **pairRatings[]** (per-counterpart current/voltage/IP rows — several connector ratings are pair properties, not part properties; the scalars stay as the standalone/worst-case figures), **ratedCurrentByContactType[]** (hybrid connectors whose contact types carry different ratings, e.g. power and signal pins in one housing: one `{contactType: power|signal|coaxial, positions, ratedCurrentPerContact}` entry per type the vendor rates, at least two; `ratedCurrentPerContact` keeps its meaning), **contactGroups[]** (inserts whose contact groups are rated separately, or not at all — see [Contact groups](#contact-groups-electricalcontactgroups)), **insulationPaths[]** (approved 2026-08, ABT #468: per-conductor-pair IEC 60664-1 chain — from/to, creepage, clearance, workingVoltage, ratedImpulseVoltage, pollutionDegree, overvoltageCategory, materialGroup, ratingContext — making the chain's inputs co-resident by construction; the bare clearance/creepage scalars are legacy, with no reference pair). Required and populated for every family **except `rf`**, and carrying `ratedCurrentPerContact` on every family except `rf` and **`circular`**. A circular connector omits the current when the vendor prints none — MIL-DTL-38999 inserts with coaxial (`8CX`, `12CX`) or twinax (`8TX`) cavities have no test current in the Amphenol catalogue's contact-rating table, and the lowest rating of the other cavities would misstate the unrated ones, so it is never substituted. An **RJ45** modular jack (`dataInterface`, `interfaceStandard: "RJ45"`) may omit it too (approved 2026-12-22): magnetic jacks are rated per centre tap or PoE pair, not per contact, and many sheets print no contact current. Stating a vendor-printed current is an ingest rule on circular and RJ45 parts. An RF/coaxial connector's electrical statement is `familyRf` (`characteristicImpedance` required, `frequencyRange`, `maxVswr`). RF vendors (Hirose, Amphenol RF, Molex RF) print no voltage, current or resistance figure for most of these parts, so an `rf` part omits `electrical` instead of carrying `{}` |
+| `electrical` | ratedCurrentPerContact (+ reference temp), ratedVoltage, contactResistance, insulationResistance, dielectricWithstandingVoltage, **clearance**, **creepage** (IEC 60664 selection ratings), **pairRatings[]** (per-counterpart current/voltage/IP rows — several connector ratings are pair properties, not part properties; the scalars stay as the standalone/worst-case figures), **ratedCurrentByContactType[]** (hybrid connectors whose contact types carry different ratings, e.g. power and signal pins in one housing: one `{contactType: power|signal|coaxial, positions, ratedCurrentPerContact}` entry per type the vendor rates, at least two; `ratedCurrentPerContact` keeps its meaning), **contactGroups[]** (inserts whose contact groups are rated separately, or not at all — see [Contact groups](#contact-groups-electricalcontactgroups)), **insulationPaths[]** (approved 2026-08, ABT #468: per-conductor-pair IEC 60664-1 chain — from/to, creepage, clearance, workingVoltage, ratedImpulseVoltage, pollutionDegree, overvoltageCategory, materialGroup, ratingContext — making the chain's inputs co-resident by construction; the bare clearance/creepage scalars are legacy, with no reference pair). Required and populated for every family **except `rf`** and `cableAssembly`, and carrying `ratedCurrentPerContact` on every family except `rf`, `cableAssembly` and **`circular`**. A circular connector omits the current when the vendor prints none — MIL-DTL-38999 inserts with coaxial (`8CX`, `12CX`) or twinax (`8TX`) cavities have no test current in the Amphenol catalogue's contact-rating table, and the lowest rating of the other cavities would misstate the unrated ones, so it is never substituted. An **RJ45** modular jack (`dataInterface`, `interfaceStandard: "RJ45"`) may omit it too (approved 2026-12-22): magnetic jacks are rated per centre tap or PoE pair, not per contact, and many sheets print no contact current. Stating a vendor-printed current is an ingest rule on circular and RJ45 parts. An RF/coaxial connector's electrical statement is `familyRf` (`characteristicImpedance` required, `frequencyRange`, `maxVswr`). RF vendors (Hirose, Amphenol RF, Molex RF) print no voltage, current or resistance figure for most of these parts, so an `rf` part omits `electrical` instead of carrying `{}` |
 | `mechanical` | positions, rows, pitch/rowPitch, orientation, **mountingStyle** (board-attach axis only), matingCycles, insertion/withdrawal/**contactNormalForce**, locking, body dimensions |
 | `material` | `*Ref` ids into `conas-materials` for contact base / housing / shield / seal, plus the `plating` stack (mating + termination + underplating, with thicknesses). Material properties (UL-94, σ, εᵣ, …) live once on the referenced `conas-materials` record, never copied here |
 | `environmental` | operatingTemperature range, ipRating, sealed, **solderProcess** (solder axis only), **pollutionDegree** + **overvoltageCategory** (IEC 60664), MSL, RoHS/REACH |
@@ -110,7 +111,7 @@ Mirrors the RAS/CAS datasheet pattern. Three blocks are **required** on every co
 Three orthogonal attachment axes are kept separate (no overlapping enums): **mountingStyle** (how the board side attaches: tht/smt/pressFit/skedd/panel/cable), **solderProcess** (reflow/wave/selective/handSolder/throughHoleReflow — only when soldered), and **family-specific wire-side termination** (crimp/idc/screw/busbar… in `familyDetails`). Derived/extracted lumped model values (per-contact L/C, extracted impedance) are **not** stored in the datasheet layer — they are simulation outputs (`outputs.signalIntegrity`); only genuinely datasheet-published impedance lives on the relevant family (`familyRf`, `familyDataInterface`).
 
 **`familyDetails`** is a `oneOf` over closed variants, each tagged by a `family` const:
-`pinHeaderSocket`, `boardToBoard`, `wireToBoard`, `wireToWire`, `rackAndPanel`, `terminalBlock`, `fpcFfc`, `cardEdge`, `circular`, `rf`, `dataInterface`, `power`, `busbar`, `acInlet`, `solderPad`. Each variant carries only what is unique (e.g. `rf` adds characteristicImpedance + frequencyRange + maxVswr; `terminalBlock` adds clampType + wireGaugeRange; `circular` adds interfaceStandard (the standard the vendor names, e.g. 'MIL-DTL-38999 Series III', same field as `dataInterface`) + shellSize + coding + couplingType; `dataInterface` adds interfaceStandard + ports + shielded + characteristicImpedance + integratedMagnetics + integratedLeds, and, on an RJ45 jack with integrated magnetics only, `frequencyCurves`; `power` covers WR-MPC/NPC high-current and WR-DC barrel jacks, adding powerStyle + barrel dimensions; `solderPad` is the bare-PCB-pad boundary sentinel). The enum is reconciled against the Würth Connectivity catalog (WR-* series). SKEDD press-in is a *termination*, not a family — it appears in the termination/mountingStyle enums.
+`pinHeaderSocket`, `boardToBoard`, `wireToBoard`, `wireToWire`, `rackAndPanel`, `terminalBlock`, `fpcFfc`, `cardEdge`, `circular`, `rf`, `dataInterface`, `power`, `busbar`, `acInlet`, `solderPad`, `cableAssembly`. Each variant carries only what is unique (e.g. `rf` adds characteristicImpedance + frequencyRange + maxVswr; `terminalBlock` adds clampType + wireGaugeRange; `circular` adds interfaceStandard (the standard the vendor names, e.g. 'MIL-DTL-38999 Series III', same field as `dataInterface`) + shellSize + coding + couplingType; `dataInterface` adds interfaceStandard + ports + shielded + characteristicImpedance + integratedMagnetics + integratedLeds, and, on an RJ45 jack with integrated magnetics only, `frequencyCurves`; `power` covers WR-MPC/NPC high-current and WR-DC barrel jacks, adding powerStyle + barrel dimensions; `solderPad` is the bare-PCB-pad boundary sentinel). The enum is reconciled against the Würth Connectivity catalog (WR-* series). SKEDD press-in is a *termination*, not a family — it appears in the termination/mountingStyle enums.
 
 Notes on the three families added 2026-07 (field surface chosen from live distributor/vendor parametric filters — DigiKey "Rectangular Connectors — Free Hanging, Panel Mount", "Power Entry Connectors — Inlets, Outlets, Modules"; Molex Mini-Fit Jr., Littelfuse Common BusBar, SCHURTER 6100 datasheets):
 
@@ -127,6 +128,62 @@ Notes on the three families added 2026-07 (field surface chosen from live distri
   only when `interfaceStandard` is `"RJ45"` and `integratedMagnetics` is `true`. A plain
   jack without magnetics, or any other interface, is rejected. Vendor Touchstone stays a
   pointer in `sParameters`.
+
+### Cable assemblies (`familyDetails.family: "cableAssembly"`)
+
+A finished cable assembly is one orderable part: a length of cable with a connector on at least
+one end (a BNC jumper, an SMA pigtail, an RF test cable). It has two ends that may differ in
+interface, mating half and sealing, so one `interface` and one `matingPolarity` cannot describe it.
+A connector sold loose for the customer to fit to a cable stays in its own family (`rf` for a
+coaxial one).
+
+| Field | Unit / type | Rule |
+|---|---|---|
+| `ends[]` | list of ends | **required**, at least 2, at least one with a connector; one entry per end, also when both are identical |
+| `length` | m, with tolerance | **required**; the assembly length as the maker defines it |
+| `cable.type` | string, as printed | **required** (`RG-316`, `Belden 1855A`) |
+| `cable.minimumBendRadius` | m | when printed |
+| `cable.armored` | boolean | when stated |
+| `characteristicImpedance` | Ohm | same definition as `rf`; required when there is no `electrical` block |
+| `frequencyRange` | Hz | same definition as `rf`; a range printed from DC has `minimum: 0` |
+| `bands[]` | PEAS `rfBandBase` | `frequency` plus at least one of `insertionLoss`, `returnLoss` (positive dB) and `vswr` |
+
+An end is a closed `oneOf` on `kind`:
+
+- **`connector`**: `interface` (required); `housingStyle` (`plug` or `receptacle`; a jack is a
+  receptacle); `matingPolarity`, only when the maker prints the contact gender; `cableExit`;
+  `bulkhead`; `codingPosition` (FAKRA key code); `ipRating`; `interfaceStandard`;
+  `connectorPartNumber`.
+- **`unterminated`**: nothing else. It is the open end of a pigtail.
+
+Rules:
+
+1. `part.matingPolarity` and `mechanical.length` are rejected: the ends and `length` hold those facts.
+2. `mechanical` is optional, on this family only. `electrical` is optional when
+   `characteristicImpedance` is stated. One of the two must be there.
+3. An IP code printed for one end goes on that end. `environmental.ipRating` is for a code the maker
+   gives to the whole assembly.
+4. The proof voltage is `electrical.dielectricWithstandingVoltage`, the temperature range is
+   `environmental.operatingTemperature`, the weight is `mechanical.weight`.
+5. A loss figure belongs to one length. It is never copied to another length of the series.
+
+```json
+"familyDetails": {
+  "family": "cableAssembly",
+  "ends": [
+    {"kind": "connector", "interface": "BNC", "housingStyle": "receptacle", "cableExit": "straight",
+     "bulkhead": true, "interfaceStandard": "MIL-STD-348"},
+    {"kind": "unterminated"}],
+  "length": {"nominal": 0.3048, "minimum": 0.29845, "maximum": 0.31115},
+  "cable": {"type": "Conformable 0.085 inch", "armored": false},
+  "characteristicImpedance": 50.0,
+  "frequencyRange": {"minimum": 0.0, "maximum": 4.0e9}
+}
+```
+
+Worked examples: `examples/cable-assembly-amphenol-095-850-164-024.json` (two identical BNC ends),
+`…-095-850-234-012.json` (the pigtail above) and `…-095-902-466-001.json` (SMA test cable with
+insertion loss and VSWR).
 
 ### Contact groups (`electrical.contactGroups[]`)
 
