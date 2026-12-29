@@ -129,31 +129,15 @@
             "unevaluatedProperties": false
         },
         "deratingCurve": {
-            "description": "Derating curve as paired arrays. Index-aligned: amplitude[i] is the rated fraction (0..1) at temperature[i] in Celsius.",
-            "type": "object",
-            "additionalProperties": false,
+            "description": "PEAS deratingCurve with `amplitude` limited to 0..1, so a percentage stored by mistake is rejected.",
+            "$ref": "https://psma.com/peas/utils.json#/$defs/deratingCurve",
             "properties": {
-                "temperature": {
-                    "type": "array",
-                    "items": {
-                        "type": "number"
-                    },
-                    "minItems": 2
-                },
                 "amplitude": {
-                    "type": "array",
                     "items": {
-                        "type": "number",
-                        "minimum": 0,
                         "maximum": 1
-                    },
-                    "minItems": 2
+                    }
                 }
-            },
-            "required": [
-                "temperature",
-                "amplitude"
-            ]
+            }
         },
         "familyDetails": {
             "description": "Family-discriminated union. The 'family' const selects the variant and is the single source of truth for the connector family (catalog filtering reads it here). Each variant is a closed object carrying only what is unique to that family; everything shared lives in electrical/mechanical/material.",

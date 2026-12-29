@@ -476,6 +476,25 @@ def main():
         else:
             print(f"  contactGroups case OK ({'accepted' if expect_valid else 'rejected'}): {label}")
 
+    # 12. derating.currentVsAmbient is the PEAS deratingCurve with CONAS's own limit of 1.
+    curve = {"temperature": [20, 85, 105], "amplitude": [1.0, 0.5, 0.0]}
+    for label, expect_valid, change in (
+        ("full rating to zero", True, {}),
+        ("amplitude above 1", False, {"amplitude": [1.01, 0.5, 0.0]}),
+        ("amplitude in percent", False, {"amplitude": [100, 50, 0]}),
+        ("negative amplitude", False, {"amplitude": [1.0, 0.5, -0.1]}),
+        ("one point", False, {"temperature": [20], "amplitude": [1.0]}),
+        ("no temperature", False, {"temperature": None}),
+        ("unknown key", False, {"unit": "%"}),
+    ):
+        doc = gdoc("pin-header-2x5-254.json")
+        gds(doc)["derating"]["currentVsAmbient"] = {k: v for k, v in {**curve, **change}.items() if v is not None}
+        if validator.is_valid(doc) != expect_valid:
+            errors += 1
+            print(f"\nFAIL derating case '{label}': expected {'valid' if expect_valid else 'invalid'}")
+        else:
+            print(f"  derating case OK ({'accepted' if expect_valid else 'rejected'}): {label}")
+
     print("\n" + ("PASS" if errors == 0 else f"FAIL ({errors} errors)"))
     sys.exit(1 if errors else 0)
 

@@ -16,7 +16,7 @@ schemas/
   CONAS.json               top-level container: { inputs, outputs } + oneOf[ connector | connectorAccessory ]
   connector.json          the connector component (Tier-1 datasheetInfo + Tier-2 geometry/contactSystem)
   connectorAccessory.json  the accessory component (identity + hostSystem + accessoryDetails oneOf)
-  utils.json              shared defs: mechanical, deratingCurve, familyDetails (oneOf), geometry, contactSystem
+  utils.json              shared defs: mechanical, deratingCurve (PEAS type, at most 1), familyDetails (oneOf), geometry, contactSystem
   conas-materials.json     one general-purpose material record (conductor/plating/dielectric/elastomer)
   inputs.json             operatingPoints[] + designRequirements
   inputs/

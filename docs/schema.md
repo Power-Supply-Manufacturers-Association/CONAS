@@ -103,7 +103,7 @@ Mirrors the RAS/CAS datasheet pattern. Three blocks are **required** on every co
 | `mechanical` | positions, rows, pitch/rowPitch, orientation, **mountingStyle** (board-attach axis only), matingCycles, insertion/withdrawal/**contactNormalForce**, locking, body dimensions |
 | `material` | `*Ref` ids into `conas-materials` for contact base / housing / shield / seal, plus the `plating` stack (mating + termination + underplating, with thicknesses). Material properties (UL-94, σ, εᵣ, …) live once on the referenced `conas-materials` record, never copied here |
 | `environmental` | operatingTemperature range, ipRating, sealed, **solderProcess** (solder axis only), **pollutionDegree** + **overvoltageCategory** (IEC 60664), MSL, RoHS/REACH |
-| `derating` | currentVsAmbient curve **and** currentVsEnergizedContacts curve, maxTemperatureRise — thermal-simulation validation target |
+| `derating` | currentVsAmbient curve (PEAS `deratingCurve`, `amplitude` limited to 0..1) **and** currentVsEnergizedContacts curve, maxTemperatureRise — thermal-simulation validation target |
 | `mating` | the interchangeability surface: **matesWith[]** (series-level counterpart relations — mates / intermateableStandard / mandatoryCompanion / optionalCompanion, optional per-pair matedHeight) and **intermateabilityStandard** (e.g. 'IEC 61076-2-101' for M12 — the strongest cross-vendor signal). The other interchange axes already have homes: durability = `mechanical.matingCycles`, board attach = `mechanical.mountingStyle`, plating = `material.plating`, circular keying = `familyDetails.coding` |
 | `familyDetails` | the discriminated union — see below |
 
