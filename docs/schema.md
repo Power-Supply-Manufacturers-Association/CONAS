@@ -188,10 +188,10 @@ insertion loss and VSWR).
 ### Contact groups (`electrical.contactGroups[]`)
 
 Some inserts mix contacts that the maker rates separately, or rates only in part. Arrangement
-25-7 of MIL-DTL-38999 has 97 size 22D contacts, which Amphenol rates, and 2 twinax contacts, for
-which it prints no figure. One number for the whole connector would be wrong for one of the
-groups. `contactGroups[]` states them one by one. One entry is allowed: an insert of eight twinax
-contacts is one group.
+25-46 of ITT Cannon's 38999-Style connectors has 40 size 20 and 4 size 16 contacts, which ITT
+Cannon rates, and 2 twinax contacts, for which it prints no figure. One number for the whole
+connector would be wrong for one of the groups. `contactGroups[]` states them one by one. One
+entry is allowed: an insert of eight twinax contacts is one group.
 
 | Field | Unit / type | Rule |
 |---|---|---|
@@ -230,29 +230,34 @@ The schema checks that the evidence is there, not that the claim is true.
 6. `contactGroups` covers every contact, so the `positions` of the groups add up to
    `mechanical.positions`. JSON Schema cannot add; this is an ingest rule.
 
-Two real records (`examples/circular-ittcannon-d38999-20fj8an.json`,
-`examples/circular-amphenol-d38999-20fj7aa.json`):
+Two real records (`examples/circular-ittcannon-d38999-20fj8an.json`, `…-20fj46pn.json`):
 
 ```json
 "electrical": {"contactGroups": [
   {"contactType": "twinaxial", "contactSize": "8", "positions": 8, "ratingsNotPublished": true}]}
 
 "electrical": {"contactGroups": [
-  {"contactSize": "22D", "positions": 97, "ratedCurrentPerContact": 5, "ratedVoltage": 400,
-   "dielectricWithstandingVoltage": 1300},
+  {"contactSize": "20", "positions": 40, "ratedCurrentPerContact": 7.5},
+  {"contactSize": "16", "positions": 4, "ratedCurrentPerContact": 13},
   {"contactType": "twinaxial", "contactSize": "8", "positions": 2, "ratingsNotPublished": true}]}
 ```
 
-The first is the worked example of the marker: ITT Cannon's catalogue prints `Twinax` where the
-other arrangements carry a service rating letter, and its contact tables give no current or
-voltage for the size 8 twinax contact. The marker is a statement about every document of the
-maker, not about one catalogue: Amphenol's 38999 catalogue is just as silent on the same insert,
-but Amphenol's High Speed Contact guide rates the contact, so
-`examples/circular-amphenol-d38999-20fj8ae.json` states the figure instead:
+They are the worked examples of the marker: in its service rating column ITT Cannon's catalogue
+prints `Twinax` for 25-8 and `I, Twinax` for 25-46, where the other arrangements carry a rating
+letter only, and its contact tables give no current or voltage for the size 8 twinax contact. The
+marker is a statement about every document of the maker, not about one catalogue: Amphenol's 38999
+catalogue is just as silent on its 25-8 and 25-7 inserts, but Amphenol's High Speed Contact guide
+rates the contact, so
+`examples/circular-amphenol-d38999-20fj8ae.json` and `…-20fj7aa.json` state the figure instead:
 
 ```json
 "electrical": {"contactGroups": [
   {"contactType": "twinaxial", "contactSize": "8", "positions": 8, "ratedVoltage": 500}]}
+
+"electrical": {"contactGroups": [
+  {"contactSize": "22D", "positions": 97, "ratedCurrentPerContact": 5, "ratedVoltage": 400,
+   "dielectricWithstandingVoltage": 1300},
+  {"contactType": "twinaxial", "contactSize": "8", "positions": 2, "ratedVoltage": 500}]}
 ```
 
 Another, `examples/circular-amphenol-tv06qdt-17-2-p.json`, rates both of its groups (22D and

@@ -427,16 +427,18 @@ def main():
     def no_evidence(d):
         gds(d)["provenance"] = [e for e in gds(d)["provenance"] if "electrical.contactGroups" not in e["fields"]]
 
-    # The marker's all-twinax base is the ITT Cannon 25-8 insert (no rating printed in the maker's
-    # catalogues). The Amphenol 25-8 insert is rated by Amphenol's contact guide: positive case only.
-    allTwinax = "circular-ittcannon-d38999-20fj8an.json"
-    rated258, mixed, quadrax = (f"circular-amphenol-{n}.json" for n in ("d38999-20fj8ae", "d38999-20fj7aa", "tv06qdt-17-2-p"))
+    # The marker's bases are two ITT Cannon inserts with no rating printed for their twinax contacts
+    # in the maker's catalogues: 25-8 (all twinax) and 25-46 (mixed). The Amphenol 25-8 and 25-7
+    # inserts are rated by Amphenol's contact guide.
+    allTwinax, mixed = (f"circular-ittcannon-{n}.json" for n in ("d38999-20fj8an", "d38999-20fj46pn"))
+    rated258, rated257, quadrax = (f"circular-amphenol-{n}.json" for n in ("d38999-20fj8ae", "d38999-20fj7aa", "tv06qdt-17-2-p"))
     byType = [{"contactType": "signal", "ratedCurrentPerContact": 5.0}, {"contactType": "coaxial"}]
     RATED = ("ratedCurrentPerContact", "ratedVoltage", "dielectricWithstandingVoltage")
     gcases = [
         ("ITT Cannon 25-8, one unrated group with evidence", True, allTwinax, lambda d: None),
         ("Amphenol 25-8, one group rated by the contact guide", True, rated258, lambda d: None),
-        ("25-7, one rated and one unrated group", True, mixed, lambda d: None),
+        ("ITT Cannon 25-46, two rated groups and one unrated group", True, mixed, lambda d: None),
+        ("Amphenol 25-7, two rated groups", True, rated257, lambda d: None),
         ("quadrax 17-2, two rated groups", True, quadrax, lambda d: None),
         ("rated groups need no marker evidence", True, quadrax, no_evidence),
         ("groups beside a whole-connector voltage", True, quadrax, lambda d: gds(d)["electrical"].update(ratedVoltage=400.0)),
@@ -450,7 +452,7 @@ def main():
         ("group with a proof voltage and the marker", False, allTwinax, group(0, dielectricWithstandingVoltage=1000.0)),
         ("ratingsNotPublished false", False, allTwinax, group(0, ratingsNotPublished=False)),
         ("ratingsNotPublished false beside a rating", False, quadrax, group(0, ratingsNotPublished=False)),
-        ("rated group stripped of its ratings", False, mixed, group(0, drop=RATED)),
+        ("rated group stripped of its ratings", False, rated257, group(0, drop=RATED)),
         ("group without positions", False, allTwinax, group(0, drop=("positions",))),
         ("group naming neither type nor size", False, allTwinax, group(0, drop=("contactType", "contactSize"))),
         ("unknown contactType", False, allTwinax, group(0, contactType="triaxial")),

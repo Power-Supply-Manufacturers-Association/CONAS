@@ -1,0 +1,144 @@
+{
+    "inputs": {
+        "operatingPoints": [
+            {
+                "name": "Avionics bay, 85 C ambient, 28 V DC on the size 20 contacts",
+                "conditions": {
+                    "ambientTemperature": 85
+                },
+                "excitationsPerPort": [
+                    {
+                        "port": "SIGNAL",
+                        "excitation": {
+                            "frequency": 0,
+                            "current": {
+                                "processed": {
+                                    "label": "rectangular",
+                                    "peak": 1.0,
+                                    "offset": 1.0,
+                                    "rms": 1.0
+                                }
+                            },
+                            "voltage": {
+                                "processed": {
+                                    "label": "rectangular",
+                                    "peak": 28.0,
+                                    "offset": 28.0,
+                                    "rms": 28.0
+                                }
+                            }
+                        }
+                    }
+                ]
+            }
+        ],
+        "designRequirements": {
+            "name": "38999-Style Series III receptacle, 44 power and signal contacts and two twinax cavities",
+            "connectorFamily": "circular",
+            "minimumPositions": 46
+        }
+    },
+    "connector": {
+        "manufacturerInfo": {
+            "name": "ITT Cannon",
+            "reference": "D38999/20FJ46PN",
+            "family": "38999-Style Series III",
+            "description": "ITT Cannon 38999-Style Series III wall mount receptacle, commercial equivalent (not QPL), shell size 25, insert arrangement 25-46, 46 contacts (40 x 20, 4 x 16, 2 x 8 twinax), pin insert, polarizing position N, electroless nickel",
+            "datasheetUrl": "https://ittcannon.canto.com/direct/document/lt7cvke8nl2st4r2k0175el606/LUYMDMQhgOTlIeUfC8MBwInNmek/original?content-type=application%2Fpdf&name=ITT-Cannon-38999-Style-Connectors-Catalog.pdf",
+            "datasheetInfo": {
+                "part": {
+                    "partNumber": "D38999/20FJ46PN",
+                    "series": "38999-Style Series III",
+                    "matingPolarity": "male",
+                    "description": "ITT Cannon 38999-Style Series III wall mount receptacle, commercial equivalent (not QPL), shell size 25, insert arrangement 25-46, 46 contacts (40 x 20, 4 x 16, 2 x 8 twinax), pin insert, polarizing position N, electroless nickel"
+                },
+                "electrical": {
+                    "contactGroups": [
+                        {
+                            "contactSize": "20",
+                            "positions": 40,
+                            "ratedCurrentPerContact": 7.5
+                        },
+                        {
+                            "contactSize": "16",
+                            "positions": 4,
+                            "ratedCurrentPerContact": 13.0
+                        },
+                        {
+                            "contactType": "twinaxial",
+                            "contactSize": "8",
+                            "positions": 2,
+                            "ratingsNotPublished": true
+                        }
+                    ]
+                },
+                "mechanical": {
+                    "positions": 46,
+                    "mountingStyle": "panel",
+                    "matingCycles": 500
+                },
+                "familyDetails": {
+                    "family": "circular",
+                    "shellSize": "25",
+                    "coding": "N",
+                    "interfaceStandard": "38999-Style Series III",
+                    "couplingType": "threaded"
+                },
+                "environmental": {
+                    "operatingTemperature": {
+                        "minimum": -65,
+                        "maximum": 200
+                    }
+                },
+                "provenance": [
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "ITT Cannon 38999-Style Connectors catalogue",
+                        "sourceUrl": "https://ittcannon.canto.com/direct/document/lt7cvke8nl2st4r2k0175el606/LUYMDMQhgOTlIeUfC8MBwInNmek/original?content-type=application%2Fpdf&name=ITT-Cannon-38999-Style-Connectors-Catalog.pdf",
+                        "retrievedDate": "2026-12-12",
+                        "fields": [
+                            "part.matingPolarity",
+                            "mechanical.positions",
+                            "mechanical.mountingStyle",
+                            "familyDetails.shellSize",
+                            "familyDetails.coding",
+                            "familyDetails.interfaceStandard",
+                            "familyDetails.couplingType"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-12-30",
+                        "verificationMethod": "Part number not printed; decoded from How To Order, Military Nomenclature (PDF p18): 20 wall mount receptacle, F electroless nickel, J shell size 25, P pin contacts, N normal polarizing position. Arrangement 25-46, 40 contacts of size 20, 4 of size 16 and 2 of size 8 twinax: Insert Availability table PDF p7 and contact arrangement drawing PDF p25. Triple start thread coupling: PDF p5"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "ITT Cannon 38999-Style Connectors catalogue",
+                        "sourceUrl": "https://ittcannon.canto.com/direct/document/lt7cvke8nl2st4r2k0175el606/LUYMDMQhgOTlIeUfC8MBwInNmek/original?content-type=application%2Fpdf&name=ITT-Cannon-38999-Style-Connectors-Catalog.pdf",
+                        "retrievedDate": "2026-12-12",
+                        "fields": [
+                            "mechanical.matingCycles",
+                            "environmental.operatingTemperature"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-12-30",
+                        "verificationMethod": "PDF p5: Series III aluminium durability 500 cycles; PDF p18: service class F, -65 C to +200 C"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "ITT Cannon 38999-Style Connectors catalogue",
+                        "sourceUrl": "https://ittcannon.canto.com/direct/document/lt7cvke8nl2st4r2k0175el606/LUYMDMQhgOTlIeUfC8MBwInNmek/original?content-type=application%2Fpdf&name=ITT-Cannon-38999-Style-Connectors-Catalog.pdf",
+                        "retrievedDate": "2026-12-12",
+                        "fields": [
+                            "electrical.contactGroups"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-12-30",
+                        "verificationMethod": "Contact Rating table PDF p5, column 'Test Current, DC Test Amperage': 7.5 A for size 20, 13 A for size 16; the table 'Contact Size and Test Amps' PDF p6 prints the same figures for wire sizes 20 and 16. Insert Availability table PDF p7 prints service rating 'I, Twinax' for arrangement 25-46 and the arrangement drawing PDF p25 prints 'Twinax' only: no rating for the two size 8 twinax contacts on either page, and the Service Rating I test voltage (table PDF p6) is not stored for the other contacts because the two pages differ. The contact rating tables PDF p5 and p6 list sizes 22D to 12 only; the contact table PDF p26 lists the size 8 twinax contact (75 Ohms, cable M17/176-00002) with no current or voltage figure"
+                    }
+                ]
+            }
+        }
+    },
+    "outputs": [
+        {}
+    ]
+}

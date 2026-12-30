@@ -66,7 +66,7 @@
                             "contactType": "twinaxial",
                             "contactSize": "8",
                             "positions": 2,
-                            "ratingsNotPublished": true
+                            "ratedVoltage": 500.0
                         }
                     ]
                 },
@@ -131,8 +131,20 @@
                             "electrical.contactGroups"
                         ],
                         "verification": "seriesConfirmed",
-                        "verificationDate": "2026-12-29",
-                        "verificationMethod": "Insert Availability chart PDF p6 prints service rating 'M | TX' for arrangement 25-7: M (400 VAC rms suggested operating voltage, 1300 VRMS test voltage, sea level, PDF p33) for the 22D contacts, no figure for the two twinax contacts; size 22D crimp contact 5 A test current, no twinax row (PDF p31)"
+                        "verificationDate": "2026-12-30",
+                        "verificationMethod": "Insert Availability chart PDF p6 prints service rating 'M | TX' for arrangement 25-7: M (400 VAC rms suggested operating voltage, 1300 VRMS test voltage, sea level, PDF p33) for the 22D contacts; size 22D crimp contact 5 A test current (PDF p31). Contact table PDF p31: the Series III size 8 twinax contacts are M39029/90-529 (pin) and M39029/91-530 (socket). The catalogue prints no current or voltage for them; the voltage is in the High Speed Contact guide"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Amphenol Aerospace High Speed Contact product guide",
+                        "sourceUrl": "https://www.amphenol-aerospace.com/resources/literature/view/high-speed-contact-product-guide",
+                        "retrievedDate": "2026-12-12",
+                        "fields": [
+                            "electrical.contactGroups"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-12-30",
+                        "verificationMethod": "Concentric Twinax Contacts PDF p61: size 8 concentric twinax contact, voltage rating 500 Vrms max at sea level; PDF p62 lists these contacts (AS39029/90/91: 21-033190-529, 21-033191-530) for D38999 Series I and III. Dielectric withstanding voltage not stored: the guide prints two values (centre to intermediate 1000 VAC rms, intermediate to outer 500 VAC rms) and the group has one slot"
                     }
                 ]
             }

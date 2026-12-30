@@ -42,7 +42,8 @@ examples/
   cable-assembly-amphenol-095-902-466-001.json SMA test cable to 20 GHz with insertion loss and VSWR (cableAssembly)
   circular-ittcannon-d38999-20fj8an.json ITT Cannon 38999-Style 25-8 insert, 8 twinax (one contact group, ratings not published)
   circular-amphenol-d38999-20fj8ae.json MIL-DTL-38999 25-8 insert, 8 twinax rated 500 V by the maker's contact guide (one contact group)
-  circular-amphenol-d38999-20fj7aa.json MIL-DTL-38999 25-7 insert, 97 x 22D rated + 2 twinax not published (two contact groups)
+  circular-ittcannon-d38999-20fj46pn.json ITT Cannon 38999-Style 25-46 insert, 40 x 20 + 4 x 16 rated + 2 twinax not published (three contact groups)
+  circular-amphenol-d38999-20fj7aa.json MIL-DTL-38999 25-7 insert, 97 x 22D + 2 twinax rated 500 V by the maker's contact guide (two contact groups)
   circular-amphenol-tv06qdt-17-2-p.json MIL-DTL-38999 17-2 plug, 38 x 22D + 1 quadrax, each group rated (two contact groups)
 docs/
   schema.md               structure diagram + field reference
