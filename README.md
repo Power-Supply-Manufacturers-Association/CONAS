@@ -40,7 +40,8 @@ examples/
   cable-assembly-amphenol-095-850-164-024.json Belden 1855A jumper, BNC plug to BNC plug, 75 Ohm (cableAssembly)
   cable-assembly-amphenol-095-850-234-012.json BNC bulkhead jack pigtail, second end unterminated (cableAssembly)
   cable-assembly-amphenol-095-902-466-001.json SMA test cable to 20 GHz with insertion loss and VSWR (cableAssembly)
-  circular-amphenol-d38999-20fj8ae.json MIL-DTL-38999 25-8 insert, 8 twinax (one contact group, ratings not published)
+  circular-ittcannon-d38999-20fj8an.json ITT Cannon 38999-Style 25-8 insert, 8 twinax (one contact group, ratings not published)
+  circular-amphenol-d38999-20fj8ae.json MIL-DTL-38999 25-8 insert, 8 twinax rated 500 V by the maker's contact guide (one contact group)
   circular-amphenol-d38999-20fj7aa.json MIL-DTL-38999 25-7 insert, 97 x 22D rated + 2 twinax not published (two contact groups)
   circular-amphenol-tv06qdt-17-2-p.json MIL-DTL-38999 17-2 plug, 38 x 22D + 1 quadrax, each group rated (two contact groups)
 docs/

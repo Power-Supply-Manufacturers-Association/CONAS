@@ -230,7 +230,8 @@ The schema checks that the evidence is there, not that the claim is true.
 6. `contactGroups` covers every contact, so the `positions` of the groups add up to
    `mechanical.positions`. JSON Schema cannot add; this is an ingest rule.
 
-Two real records (`examples/circular-amphenol-d38999-20fj8ae.json`, `…-20fj7aa.json`):
+Two real records (`examples/circular-ittcannon-d38999-20fj8an.json`,
+`examples/circular-amphenol-d38999-20fj7aa.json`):
 
 ```json
 "electrical": {"contactGroups": [
@@ -242,7 +243,19 @@ Two real records (`examples/circular-amphenol-d38999-20fj8ae.json`, `…-20fj7aa
   {"contactType": "twinaxial", "contactSize": "8", "positions": 2, "ratingsNotPublished": true}]}
 ```
 
-A third, `examples/circular-amphenol-tv06qdt-17-2-p.json`, rates both of its groups (22D and
+The first is the worked example of the marker: ITT Cannon's catalogue prints `Twinax` where the
+other arrangements carry a service rating letter, and its contact tables give no current or
+voltage for the size 8 twinax contact. The marker is a statement about every document of the
+maker, not about one catalogue: Amphenol's 38999 catalogue is just as silent on the same insert,
+but Amphenol's High Speed Contact guide rates the contact, so
+`examples/circular-amphenol-d38999-20fj8ae.json` states the figure instead:
+
+```json
+"electrical": {"contactGroups": [
+  {"contactType": "twinaxial", "contactSize": "8", "positions": 8, "ratedVoltage": 500}]}
+```
+
+Another, `examples/circular-amphenol-tv06qdt-17-2-p.json`, rates both of its groups (22D and
 quadrax) from two Amphenol documents, one provenance entry per document.
 
 ### Tier 2 — 3D + simulation (`connector.geometry`, `connector.contactSystem`)

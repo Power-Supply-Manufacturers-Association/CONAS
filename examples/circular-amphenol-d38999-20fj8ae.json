@@ -58,7 +58,7 @@
                             "contactType": "twinaxial",
                             "contactSize": "8",
                             "positions": 8,
-                            "ratingsNotPublished": true
+                            "ratedVoltage": 500.0
                         }
                     ]
                 },
@@ -123,8 +123,20 @@
                             "electrical.contactGroups"
                         ],
                         "verification": "seriesConfirmed",
-                        "verificationDate": "2026-12-29",
-                        "verificationMethod": "Insert Availability chart PDF p6 prints service rating 'TX' for arrangement 25-8, no letter; insert drawing PDF p12 prints 'Twinax'; the contact rating table PDF p31 has no twinax row"
+                        "verificationDate": "2026-12-30",
+                        "verificationMethod": "Insert Availability chart PDF p6: arrangement 25-8, service rating 'TX' with no letter, 8 contacts in the size 8 twinax column; insert drawing PDF p12 prints 'Twinax / Coax'; contact table PDF p31: the Series III size 8 twinax contacts are M39029/90-529 (pin) and M39029/91-530 (socket). The catalogue prints no current or voltage for them; the voltage is in the High Speed Contact guide"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "Amphenol Aerospace High Speed Contact product guide",
+                        "sourceUrl": "https://www.amphenol-aerospace.com/resources/literature/view/high-speed-contact-product-guide",
+                        "retrievedDate": "2026-12-12",
+                        "fields": [
+                            "electrical.contactGroups"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-12-30",
+                        "verificationMethod": "Concentric Twinax Contacts PDF p61: size 8 concentric twinax contact, voltage rating 500 Vrms max at sea level; PDF p62 lists these contacts (AS39029/90/91: 21-033190-529, 21-033191-530) for D38999 Series I and III. Dielectric withstanding voltage not stored: the guide prints two values (centre to intermediate 1000 VAC rms, intermediate to outer 500 VAC rms) and the group has one slot"
                     }
                 ]
             }

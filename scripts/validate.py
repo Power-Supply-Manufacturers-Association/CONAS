@@ -427,11 +427,15 @@ def main():
     def no_evidence(d):
         gds(d)["provenance"] = [e for e in gds(d)["provenance"] if "electrical.contactGroups" not in e["fields"]]
 
-    allTwinax, mixed, quadrax = (f"circular-amphenol-{n}.json" for n in ("d38999-20fj8ae", "d38999-20fj7aa", "tv06qdt-17-2-p"))
+    # The marker's all-twinax base is the ITT Cannon 25-8 insert (no rating printed in the maker's
+    # catalogues). The Amphenol 25-8 insert is rated by Amphenol's contact guide: positive case only.
+    allTwinax = "circular-ittcannon-d38999-20fj8an.json"
+    rated258, mixed, quadrax = (f"circular-amphenol-{n}.json" for n in ("d38999-20fj8ae", "d38999-20fj7aa", "tv06qdt-17-2-p"))
     byType = [{"contactType": "signal", "ratedCurrentPerContact": 5.0}, {"contactType": "coaxial"}]
     RATED = ("ratedCurrentPerContact", "ratedVoltage", "dielectricWithstandingVoltage")
     gcases = [
-        ("25-8, one unrated group with evidence", True, allTwinax, lambda d: None),
+        ("ITT Cannon 25-8, one unrated group with evidence", True, allTwinax, lambda d: None),
+        ("Amphenol 25-8, one group rated by the contact guide", True, rated258, lambda d: None),
         ("25-7, one rated and one unrated group", True, mixed, lambda d: None),
         ("quadrax 17-2, two rated groups", True, quadrax, lambda d: None),
         ("rated groups need no marker evidence", True, quadrax, no_evidence),

@@ -1,0 +1,134 @@
+{
+    "inputs": {
+        "operatingPoints": [
+            {
+                "name": "Avionics bay, 85 C ambient, 3.3 V differential data pair",
+                "conditions": {
+                    "ambientTemperature": 85
+                },
+                "excitationsPerPort": [
+                    {
+                        "port": "TWINAX",
+                        "excitation": {
+                            "frequency": 0,
+                            "current": {
+                                "processed": {
+                                    "label": "rectangular",
+                                    "peak": 0.02,
+                                    "offset": 0.02,
+                                    "rms": 0.02
+                                }
+                            },
+                            "voltage": {
+                                "processed": {
+                                    "label": "rectangular",
+                                    "peak": 3.3,
+                                    "offset": 3.3,
+                                    "rms": 3.3
+                                }
+                            }
+                        }
+                    }
+                ]
+            }
+        ],
+        "designRequirements": {
+            "name": "38999-Style Series III receptacle with eight twinax cavities for data pairs",
+            "connectorFamily": "circular",
+            "minimumPositions": 8
+        }
+    },
+    "connector": {
+        "manufacturerInfo": {
+            "name": "ITT Cannon",
+            "reference": "D38999/20FJ8AN",
+            "family": "38999-Style Series III",
+            "description": "ITT Cannon 38999-Style Series III wall mount receptacle, commercial equivalent (not QPL), shell size 25, insert arrangement 25-8, 8 contacts (8 x 8 twinax), pin insert, supplied less contacts, polarizing position N, electroless nickel",
+            "datasheetUrl": "https://ittcannon.canto.com/direct/document/lt7cvke8nl2st4r2k0175el606/LUYMDMQhgOTlIeUfC8MBwInNmek/original?content-type=application%2Fpdf&name=ITT-Cannon-38999-Style-Connectors-Catalog.pdf",
+            "datasheetInfo": {
+                "part": {
+                    "partNumber": "D38999/20FJ8AN",
+                    "series": "38999-Style Series III",
+                    "matingPolarity": "male",
+                    "description": "ITT Cannon 38999-Style Series III wall mount receptacle, commercial equivalent (not QPL), shell size 25, insert arrangement 25-8, 8 contacts (8 x 8 twinax), pin insert, supplied less contacts, polarizing position N, electroless nickel"
+                },
+                "electrical": {
+                    "contactGroups": [
+                        {
+                            "contactType": "twinaxial",
+                            "contactSize": "8",
+                            "positions": 8,
+                            "ratingsNotPublished": true
+                        }
+                    ]
+                },
+                "mechanical": {
+                    "positions": 8,
+                    "mountingStyle": "panel",
+                    "matingCycles": 500
+                },
+                "familyDetails": {
+                    "family": "circular",
+                    "shellSize": "25",
+                    "coding": "N",
+                    "interfaceStandard": "38999-Style Series III",
+                    "couplingType": "threaded"
+                },
+                "environmental": {
+                    "operatingTemperature": {
+                        "minimum": -65,
+                        "maximum": 200
+                    }
+                },
+                "provenance": [
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "ITT Cannon 38999-Style Connectors catalogue",
+                        "sourceUrl": "https://ittcannon.canto.com/direct/document/lt7cvke8nl2st4r2k0175el606/LUYMDMQhgOTlIeUfC8MBwInNmek/original?content-type=application%2Fpdf&name=ITT-Cannon-38999-Style-Connectors-Catalog.pdf",
+                        "retrievedDate": "2026-12-12",
+                        "fields": [
+                            "part.matingPolarity",
+                            "mechanical.positions",
+                            "mechanical.mountingStyle",
+                            "familyDetails.shellSize",
+                            "familyDetails.coding",
+                            "familyDetails.interfaceStandard",
+                            "familyDetails.couplingType"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-12-30",
+                        "verificationMethod": "Part number not printed; decoded from How To Order, Military Nomenclature (PDF p18): 20 wall mount receptacle, F electroless nickel, J shell size 25, A less pin contacts, N normal polarizing position. Arrangement 25-8, 8 contacts of size 8 twinax: Insert Availability table PDF p7 and contact arrangement drawing PDF p25. Triple start thread coupling: PDF p5"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "ITT Cannon 38999-Style Connectors catalogue",
+                        "sourceUrl": "https://ittcannon.canto.com/direct/document/lt7cvke8nl2st4r2k0175el606/LUYMDMQhgOTlIeUfC8MBwInNmek/original?content-type=application%2Fpdf&name=ITT-Cannon-38999-Style-Connectors-Catalog.pdf",
+                        "retrievedDate": "2026-12-12",
+                        "fields": [
+                            "mechanical.matingCycles",
+                            "environmental.operatingTemperature"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-12-30",
+                        "verificationMethod": "PDF p5: Series III aluminium durability 500 cycles; PDF p18: service class F, -65 C to +200 C"
+                    },
+                    {
+                        "source": "manufacturerDatasheet",
+                        "sourceName": "ITT Cannon 38999-Style Connectors catalogue",
+                        "sourceUrl": "https://ittcannon.canto.com/direct/document/lt7cvke8nl2st4r2k0175el606/LUYMDMQhgOTlIeUfC8MBwInNmek/original?content-type=application%2Fpdf&name=ITT-Cannon-38999-Style-Connectors-Catalog.pdf",
+                        "retrievedDate": "2026-12-12",
+                        "fields": [
+                            "electrical.contactGroups"
+                        ],
+                        "verification": "seriesConfirmed",
+                        "verificationDate": "2026-12-30",
+                        "verificationMethod": "Insert Availability table PDF p7 prints 'Twinax' in the Service Rating column for arrangement 25-8, no rating letter; the arrangement drawing PDF p25 prints 'Service Ratings: Twinax'; the contact rating tables PDF p5 and p6 list sizes 22D to 12 only; the contact table PDF p26 lists the size 8 twinax contact (75 Ohms, cable M17/176-00002) with no current or voltage figure"
+                    }
+                ]
+            }
+        }
+    },
+    "outputs": [
+        {}
+    ]
+}
